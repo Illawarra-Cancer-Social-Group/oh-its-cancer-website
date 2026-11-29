@@ -3,7 +3,7 @@
 
   The build checks every file against these rules. If something is
   wrong (a missing field, a bad web address, a category that doesn't
-  exist), the build stops with a plain-English message and Netlify keeps
+  exist), the build stops with a plain-English message and Cloudflare keeps
   the last working version live.
 
   The same rules are in .pages.yml, so Pages CMS guides Erin while she
