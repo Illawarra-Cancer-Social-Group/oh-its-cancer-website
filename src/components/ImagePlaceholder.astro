@@ -1,0 +1,35 @@
+---
+/*
+  ImagePlaceholder: a bright yellow box showing where an image still needs
+  to be supplied. Designers' marker only: swap it for a real image before
+  the site goes live.
+
+  Props:
+    label  (optional) What image is missing. Default "Image needed".
+    class  (optional) Extra class for sizing.
+*/
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label = 'Image needed', class: className, ...rest } = Astro.props;
+---
+
+<div {...rest} class:list={['image-placeholder', className]} role="img" aria-label={`[PLACEHOLDER: ${label}]`}>
+  <span aria-hidden="true">{label}</span>
+</div>
+
+<style>
+  /* Black on placeholder yellow: 19:1 */
+  .image-placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    padding: var(--space-m);
+    color: var(--colour-black);
+    background-color: var(--colour-placeholder);
+    font-weight: 700;
+    text-align: center;
+  }
+</style>

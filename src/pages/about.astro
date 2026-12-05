@@ -1,37 +1,82 @@
 ---
 /*
-  About us page (The Program): Erin's story, from her draft wording
-  (DRAFT WORDING, "About us"). Spelling fixed and hyphens turned into dashes;
-  otherwise her words as written.
+  About us page (The Program): Erin's story beside the theatre photo.
+  The story itself is in src/content/pages/about.md (editable in Pages CMS
+  under "Page text").
 */
-import SectionLayout from '../layouts/SectionLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import TiltedPhoto from '../components/TiltedPhoto.astro';
+import Starburst from '../components/Starburst.astro';
+import theatre from '../assets/illustrations/theatre-entry.jpg';
+import { navItem } from '../navigation';
+import { getEntry, render } from 'astro:content';
+
+const { illustration } = navItem('/about/');
+const { Content } = await render((await getEntry('pages', 'about'))!);
 ---
 
-<SectionLayout href="/about/">
-  <p>
-    Hello, my name is Erin and I am living with brain cancer. I was diagnosed after suffering out of
-    the blue seizures in late 2022. Only 3 months after giving birth to my daughter and days after
-    celebrating my son’s 2nd birthday, my whole life changed forever.
-  </p>
-  <p>
-    I received brain surgery just before Christmas followed by radiation and chemotherapy. As these
-    treatments tend to do, I was left with a score book of mental and physical side effects, impacting
-    my life short term as well as long term.
-  </p>
-  <p>
-    Finding myself trying to lighten the load for those around me, I desperately sought connection
-    with someone who understood what I was living. This propelled me to make a Facebook page local to
-    my home so I could meet others in person for a coffee or walk to help. Soon the group had over 100
-    members with different cancer types, ages, genders and situations. We shared anything and
-    everything we wanted in a safe space and were regularly meeting up, opening up and sharing our
-    loads.
-  </p>
-  <p>
-    Along the way I realised the knowledge that was being passed around was extremely useful,
-    important and comforting and I started piecing it all together for others that needed it.
-  </p>
-  <p>
-    Now here we are! Sharing our collective information far and wide with understanding, empathy and
-    most importantly, humour!
-  </p>
-</SectionLayout>
+<PageLayout
+  title="About us"
+  description="Meet Erin, who started the Illawarra Cancer Social Group and this website."
+  banner={{ eyebrow: 'About us', title: 'Who’s behind the curtain', colour: 'mint', illustration }}
+  panel="maroon"
+>
+  <div class="about">
+    <div class="about__text">
+      <Content />
+    </div>
+
+    <div class="about__photo">
+      <Starburst shape="atomic" class="about__star about__star--pink" />
+      <Starburst shape="atomic" class="about__star about__star--mustard" />
+      <TiltedPhoto src={theatre} alt="" tilt={5} />
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+
+  /* Warm white on maroon: approved pair 14.38:1 */
+  .about__text :global(p) {
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  }
+
+  .about__photo {
+    position: relative;
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .about__star {
+    position: absolute;
+    z-index: 1;
+  }
+  .about__star--pink {
+    width: 5.5rem;
+    top: -4.5rem;
+    right: 20%;
+    color: var(--colour-pink);
+  }
+  .about__star--mustard {
+    width: 3.5rem;
+    top: -1rem;
+    left: -2.5rem;
+    color: var(--colour-mustard);
+  }
+
+  @media (min-width: 48rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    }
+    .about__photo {
+      margin-block-start: var(--space-xl);
+      margin-inline-end: clamp(-6rem, -5vw, -2rem);
+    }
+  }
+</style>

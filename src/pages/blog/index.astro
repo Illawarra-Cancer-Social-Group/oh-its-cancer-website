@@ -1,0 +1,136 @@
+---
+/*
+  Blog page: every published post, newest first, with a search box
+  (V2 mock-up). Posts are Markdown files in src/content/blog/, edited in
+  Pages CMS. Without JavaScript every post shows and the search box is hidden.
+*/
+import { getCollection } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import Starburst from '../../components/Starburst.astro';
+import { navItem } from '../../navigation';
+
+const { colour, illustration } = navItem('/blog/');
+const posts = (await getCollection('blog', ({ data }) => data.published)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<PageLayout
+  title="Blog"
+  description="Stories, tips and news from the It’s Cancer troupe."
+  banner={{ title: 'Blog', colour, illustration }}
+  panel="butter"
+>
+  <Starburst class="blog__star blog__star--white" shape="atomic" />
+  {
+    posts.length === 0 ? (
+      <p class="blog__none">There are no posts yet. Please check back soon.</p>
+    ) : (
+      <div class="blog" data-blog>
+        <form class="blog__search" role="search" aria-label="Search articles" hidden>
+          <label class="blog__search-label" for="blog-search">Search articles</label>
+          <input class="text-input" id="blog-search" type="search" autocomplete="off" placeholder="Type to search…" />
+          <p class="blog__count" aria-live="polite" data-count></p>
+        </form>
+
+        <ul class="blog__list">
+          {posts.map((post) => (
+            <li data-post data-text={`${post.data.title} ${post.data.excerpt}`.toLowerCase()}>
+              <BlogCard post={post} />
+            </li>
+          ))}
+        </ul>
+        <p class="blog__none" hidden data-none>
+          No articles match your search. Try different words.
+        </p>
+      </div>
+    )
+  }
+</PageLayout>
+
+<script>
+  // Blog search. Runs only with JavaScript; every post shows without it.
+  const blog = document.querySelector<HTMLElement>('[data-blog]');
+  if (blog) {
+    const form = blog.querySelector('form')!;
+    const input = form.querySelector('input')!;
+    const count = blog.querySelector<HTMLElement>('[data-count]')!;
+    const none = blog.querySelector<HTMLElement>('[data-none]')!;
+    const posts = [...blog.querySelectorAll<HTMLElement>('[data-post]')];
+    let timer: number | undefined;
+
+    function search() {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const post of posts) {
+        post.hidden = !words.every((word) => post.dataset.text!.includes(word));
+        if (!post.hidden) shown++;
+      }
+      none.hidden = shown > 0;
+      count.textContent = words.length ? `Showing ${shown} of ${posts.length} articles` : '';
+    }
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(search, 300); // wait for a pause in typing
+    });
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .blog__search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    max-width: 40rem;
+    margin: 0 0 var(--space-2xl);
+  }
+
+  .blog__search-label {
+    font-size: var(--text-h3);
+    font-weight: 700;
+  }
+
+  .blog__count {
+    margin: 0;
+    font-weight: 700;
+    min-height: 1.6em;
+  }
+
+  .blog,
+  .blog__search {
+    margin-inline: auto;
+  }
+
+  .blog {
+    max-width: 56rem;
+  }
+
+  .blog__list {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog__list li {
+    max-width: none;
+  }
+
+  .blog__none {
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .blog__star {
+    position: absolute;
+    top: -2rem;
+    left: 0;
+    width: 4rem;
+    color: var(--colour-warm-white);
+  }
+</style>

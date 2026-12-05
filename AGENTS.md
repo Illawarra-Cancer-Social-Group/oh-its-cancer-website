@@ -66,7 +66,7 @@ Anything written for Erin (handover notes, CMS help text, pull request summaries
 | Forms (stage 2) | Small Cloudflare Worker + Cloudflare Turnstile, emailing Erin | No form service, no database. See "Forms and privacy" in section 7 |
 | Email | Cloudflare Email Routing (free) | A free address on Erin's domain (for example hello@) forwards to her existing Outlook inbox. No mailbox to pay for |
 | Donations (later stage) | GiveNow first, Zeffy as backup | Linked or embedded, never built. See section 8 |
-| Fonts | Self-hosted `.woff2` files in `public/fonts/` | Atkinson Hyperlegible Next, Titan One, Yellowtail, Federo. See "Typography" in section 6. May change after the new mock-ups (section 8) |
+| Fonts | Self-hosted `.woff2` files in `public/fonts/` | Atkinson Hyperlegible Next, Lobster Two, Yellowtail. See "Typography" in section 6 |
 | Tests | Playwright + `@axe-core/playwright` | Run on every page, every pull request |
 
 Keep the dependency list short. Every package is something Erin may one day have to update.
@@ -114,11 +114,11 @@ Rules:
 - Every page has a unique, descriptive `<title>`.
 
 ### Text and logo
-- The site title ("Oh Shit! It's Cancer. Now What?") must be real text, styled to match the marquee design. It can sit inside decorative artwork, but it can't be an image of text.
+- The site title ("Oh Shit! It's Cancer. Now What?") must be real text, styled to match the marquee design. **One exception (V2, Dec 2026):** the home page hero uses the marquee sign artwork as the `<h1>`, as a logo image with the full title as its alt text (WCAG 1.4.5 allows logos). The header and footer use the "It's Cancer! Now what?" logo artwork (its-cancer-logo-sm.png) as an image with that text as its alt text (Dec 2026).
 - Body text at least 18px (1.125rem), line height at least 1.5.
 - Line length no more than about 70 characters (`max-width: 70ch`).
 - Text must stay readable at 200% zoom and reflow at 320px wide with no sideways scrolling.
-- Script and display fonts only for large headings and decorative words. Never for body text, links, buttons, form labels or navigation.
+- Script and display fonts only for large headings and decorative words. Never for body text, links, buttons or form labels. **Exception (V2):** the header and footer menus use Lobster Two at 20px or larger, as in the mock-ups.
 - Avoid long runs of all-caps text. Short labels are fine.
 
 ### Colour and contrast
@@ -221,23 +221,29 @@ Must reach 3:1 against the background it sits on:
 
 ### Typography
 
-All four fonts are free for web use under the SIL Open Font License. Self-host them: put the `.woff2` files and each font's licence file in `public/fonts/`. No Google Fonts link, no external font calls and no font npm packages.
+All three fonts are free for web use under the SIL Open Font License. Self-host them: put the `.woff2` files and each font's licence file in `public/fonts/`. No Google Fonts link, no external font calls and no font npm packages.
 
 | Token | Font | Use |
 |---|---|---|
-| `--font-body` | Atkinson Hyperlegible Next | Body text, links, buttons, navigation, form labels, listing cards. Designed for low-vision readers |
-| `--font-heading` | Titan One | Headings (`h1`, `h2`, and `h3` when it's 24px or larger) |
-| `--font-highlight` | Yellowtail | Short decorative highlights only. Use sparingly: it's hard to read |
-| `--font-marquee` | Federo | The site title in the hero marquee ("It's Cancer") only |
+| `--font-body` | Atkinson Hyperlegible Next | Body text, links, buttons, form labels, listing cards. Designed for low-vision readers |
+| `--font-display` | Lobster Two | Big headings (page banners, section headings) and the menus (V2 mock-ups) |
+| `--font-script` | Yellowtail | Short decorative words only: "Chookas!" and "Synopsis" |
 
 Rules:
-- **Titan One** comes in one weight only. Never set `font-weight: bold` on it (the browser fakes a smudgy bold). Headings smaller than 24px use Atkinson Hyperlegible Next bold instead.
-- **Yellowtail** only for short phrases of a few words (for example, "Chookas!" or a theatre name like "The Program"), at 32px or larger. Never for body text, links, buttons, navigation, form labels or anything someone must read to use the site. If a Yellowtail word carries meaning, the same meaning must also appear in plain text nearby.
-- **Federo** only for the site title in the hero marquee. One weight only, so no `font-weight: bold`. The title is real text (section 5) and must still meet contrast against the marquee panel behind it. The smaller "Oh Shit!" and "Now What?" signs can use Yellowtail.
-- Fallback stacks: body falls back to `system-ui, sans-serif`; headings, highlights and the marquee fall back to `sans-serif`.
-- Use `font-display: swap` and preload only the body font's regular weight.
-- Only use fonts under the SIL Open Font License. The repo is public, so any font file in it can be downloaded by anyone. Many "free" fonts (including Fontshare's own ITF Free Font License fonts) don't allow that.
+- **Lobster Two**: only the regular weight is loaded. Never set `font-weight: bold` on it (the browser fakes a smudgy bold). Headings smaller than 24px use Atkinson Hyperlegible Next bold instead.
+- **Yellowtail** only for short phrases of a few words, at 32px or larger. If a Yellowtail word carries meaning, the same meaning must also appear in plain text nearby ("Chookas!" has "Theatre slang for 'good luck!'" right under it).
+- Gold script on a pastel needs a thick black outline (`text-shadow`) so it has contrast against the outline, not the pastel.
+- Fallback stacks: body falls back to `system-ui, sans-serif`; display and script fall back to `cursive`.
+- Use `font-display: swap`. Preload only Atkinson regular and Lobster Two.
+- Only use fonts under the SIL Open Font License. The repo is public, so any font file in it can be downloaded by anyone.
 - Erin's original Canva fonts (Robolt Vintage, Vintage Rotter, Vintage Edge, Curve Retro, Harlow Solid, Bright) are not licensed for web use. Don't add them. Details in the project's `claude/fonts.md`.
+
+### V2 building blocks (use these for new pages)
+- `PageLayout` (src/layouts): banner + framed panel. Pick the banner colour, panel colour (`warm-white`, `butter`, `maroon`), `narrow`, `curtain`.
+- `PageBanner` / `SlantedPanel` (src/components): the tilted pastel sign with a cream outline and black shadow.
+- `TiltedPhoto`: a photo in a butter frame with a tilt. `ImagePlaceholder`: yellow box marking a missing image (never ship it).
+- CSS classes in global.css: `.display-heading`, `.eyebrow`, `.caps-label`, `.box-card` (set `--card-colour`), `.pill-button`, `.text-input`.
+- Shadows, tilts and frame colours are tokens in tokens.css (`--shadow-s`, `--shadow-m`, `--tilt-*`, `--banner-frame`, `--photo-frame`).
 
 ---
 
@@ -327,7 +333,8 @@ Erin is likely exempt from the Privacy Act (small not-for-profit), but the site 
 | About us | The Program | Who the group is, Erin's story |
 | Products | Costuming | Directory listings |
 | People | Props | Directory listings |
-| Connect | Rehearsals | Groups, events, ways to connect |
+| Connect | Rehearsals | Contact: email and Instagram (V2) |
+| Blog | | Posts (Markdown in src/content/blog/), with search |
 
 Later stages (not now):
 - **Stage 2:** contact form, "share your find" form (replacing the itscancer@outlook.com request in LINKS.odt), and the privacy page. Built as described in "Forms and privacy" (section 7).
@@ -340,8 +347,8 @@ Later stages (not now):
 - **DGR status is unconfirmed.** Tax-deductible receipts need Deductible Gift Recipient status. A .org.au domain only proves not-for-profit status. Check the group's ABN on ABN Lookup before the site says donations are tax-deductible.
 
 ### Design source
-- Abby is drawing new web mock-ups (from 29 Nov 2026). They replace Erin's "Now Showing Mock Up 08.11" for layout and visual design. Don't match the old mock-up visually. Visual milestones wait for the new files.
-- Fonts in section 6 may change after the new mock-ups. Abby will confirm.
+- **Abby's V2 mock-ups (Dec 2026)** are the design: `_Cancer Website/V2` in Abby's Google Drive (Home, About, Listing, Connect, Blog archive, Blog post). The People page uses the Listing layout in pink with the masks.
+- Agreed differences from the mock-ups, for accessibility: body text stays Atkinson Hyperlegible Next (not Barlow); home page cards show the plain label large and the theatre name small.
 
 ### Content sources
 - **Copy:** DRAFT WORDING.odt (Home, About us, Connect intro). Note the Connect copy sits under a "PRODUCTS" heading in that file by mistake.

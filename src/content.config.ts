@@ -54,7 +54,7 @@ const toId = (path: string) =>
 const toCategoryId = (value: unknown) => (typeof value === 'string' ? toId(value) : value);
 
 /**
- * Pages CMS saves uploaded logos as "/src/assets/logos/name.png".
+ * Pages CMS saves uploaded logos and pictures as "/src/assets/logos/name.png".
  * Astro needs the path relative to the listing file, so this turns it into
  * "../../assets/logos/name.png" (listings live in src/content/listings/).
  */
@@ -180,4 +180,41 @@ const listings = defineCollection({
       }),
 });
 
-export const collections = { categories, listings };
+// ---------- Blog posts ----------
+// One Markdown file per post in src/content/blog/. The text under the
+// settings at the top is the post itself.
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z
+      .object({
+        title: z
+          .string({ error: 'Every post needs a title.' })
+          .trim()
+          .min(1, { error: 'Every post needs a title.' }),
+        date: z.coerce.date({ error: 'Add the date the post goes up.' }),
+        excerpt: z
+          .string({ error: 'Every post needs a short excerpt for the blog page.' })
+          .trim()
+          .min(1, { error: 'Every post needs a short excerpt for the blog page.' })
+          .refine((text) => wordCount(text) <= 40, { error: 'Keep the excerpt to 40 words or fewer.' }),
+        image: z.preprocess(emptyToUndefined, z.preprocess(toLogoPath, image()).optional()),
+        imageAlt: z.preprocess(emptyToUndefined, z.string().trim().optional()),
+        published: z.boolean({ error: 'Published must be ticked or unticked.' }),
+      })
+      // A picture needs a description for people who can't see it
+      .refine((post) => !post.image || !!post.imageAlt, {
+        error: 'This post has a picture, so it needs picture alt text.',
+        path: ['imageAlt'],
+      }),
+});
+
+// ---------- Page text ----------
+// Longer passages of page text Erin can edit in Pages CMS,
+// e.g. src/content/pages/about.md (the About us story).
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({ title: z.string().trim().min(1) }),
+});
+
+export const collections = { categories, listings, blog, pages };

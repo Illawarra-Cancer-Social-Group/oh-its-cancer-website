@@ -13,6 +13,11 @@ media:
     input: src/assets/logos
     output: /src/assets/logos
     rename: safe
+  - name: blog
+    label: Blog pictures
+    input: src/assets/blog
+    output: /src/assets/blog
+    rename: safe
 
 content:
   # ---------- Categories ----------
@@ -156,3 +161,103 @@ content:
         required: true
         options:
           format: yyyy-MM-dd
+
+  # ---------- Blog posts ----------
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: "{title}.md"
+    view:
+      fields: [title, date, published]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+
+      - name: date
+        label: Date
+        description: Newest posts show first on the blog page.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: excerpt
+        label: Excerpt
+        description: One or two sentences shown on the blog page. 40 words or fewer.
+        type: text
+        required: true
+
+      - name: image
+        label: Picture (optional)
+        description: Without a picture, a yellow "image needed" box shows instead.
+        type: image
+        options:
+          media: blog
+
+      - name: imageAlt
+        label: Picture description
+        description: Needed if you add a picture. Say what it shows, in a short sentence.
+        type: string
+
+      - name: published
+        label: Published
+        description: Untick to hide this post without deleting it.
+        type: boolean
+        default: true
+
+      - name: body
+        label: Post
+        type: rich-text
+
+  # ---------- Site settings ----------
+  - name: site
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - name: organisation
+        label: Organisation name
+        description: Shown in the copyright line at the bottom of every page.
+        type: string
+        required: true
+
+      - name: email
+        label: Contact email
+        description: Used by the "Send email" button on the Connect page.
+        type: string
+        required: true
+
+      - name: instagram
+        label: Instagram web address
+        description: The full address, starting with https://. Until it is filled in, the Connect page shows a placeholder.
+        type: string
+
+  # ---------- Page text ----------
+  - name: pages
+    label: Page text
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    view:
+      fields: [title]
+      primary: title
+    fields:
+      - name: title
+        label: Which text this is
+        description: Only a label for you. It doesn't show on the site.
+        type: string
+        required: true
+
+      - name: body
+        label: Text
+        type: rich-text

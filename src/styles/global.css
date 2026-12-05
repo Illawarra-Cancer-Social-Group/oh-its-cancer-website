@@ -101,6 +101,15 @@ a:hover {
   outline-color: var(--colour-focus-on-dark);
 }
 
+/* Light panels inside a dark area switch back to black text and outlines */
+.surface-light {
+  color: var(--colour-black);
+}
+
+.surface-light :focus-visible {
+  outline-color: var(--colour-focus-on-light);
+}
+
 /* ---------- Helpers ---------- */
 
 /* The hidden attribute always wins, even over display: flex (used by the directory filters) */
@@ -121,46 +130,90 @@ a:hover {
   border: 0 !important;
 }
 
-/* A row of glowing light bulbs on a red strip, like the edge of a marquee.
-   Decoration only: put it on an empty element. Still, never flashing. */
-.bulb-strip {
-  height: 1.25rem;
-  background:
-    radial-gradient(
-        circle,
-        var(--colour-butter) 0 0.22rem,
-        color-mix(in srgb, var(--colour-butter) 45%, transparent) 0.3rem,
-        transparent 0.5rem
-      )
-      0 50% / 1.25rem 1.25rem repeat-x,
-    var(--colour-red);
-}
-
-/* A marquee sign frame: a thick red border with a line of bulbs along it.
-   Change the border width with --frame-width. */
-.marquee-frame {
-  position: relative;
-  border: var(--frame-width, var(--border-l)) solid var(--colour-red);
-  border-radius: var(--radius-l);
-}
-
-.marquee-frame::before {
-  content: '';
-  position: absolute;
-  /* Puts the line of bulbs down the middle of the red border */
-  inset: calc((var(--frame-width, var(--border-l)) + var(--bulb)) / -2);
-  border: var(--bulb) dotted var(--colour-butter);
-  border-radius: var(--radius-l);
-  filter: drop-shadow(0 0 0.2rem var(--colour-butter));
-  pointer-events: none;
-}
-
 /* Centres content and adds side padding */
 .container {
   width: 100%;
   max-width: var(--page-max-width);
   margin-inline: auto;
   padding-inline: var(--page-gutter);
+}
+
+/* ---------- V2 building blocks ---------- */
+/* Shared looks from the V2 mock-ups. Use these classes on new pages so
+   everything stays consistent. Colours always come from tokens.css. */
+
+/* Big Lobster Two heading, e.g. "Welcome to your backstage pass" */
+.display-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400; /* only Lobster Two regular is loaded */
+  line-height: 1.1;
+}
+
+/* Small bold line above a heading, e.g. "About us" over "Who's behind the curtain" */
+.eyebrow {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--text-h4);
+  font-weight: 700;
+}
+
+/* Short spaced-out capitals, e.g. "WHY WE BUILT THIS". Keep to a few words. */
+.caps-label {
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A flat card with a thick black border and a solid shadow.
+   Set its colour with --card-colour (a pastel or warm white: black text passes on all of them). */
+.box-card {
+  position: relative;
+  color: var(--colour-black);
+  background-color: var(--card-colour, var(--colour-warm-white));
+  border: var(--border-s) solid var(--colour-black);
+  box-shadow: var(--shadow-s);
+}
+
+/* Rounded outline button, e.g. "READ NOW →". Works as a link or a button.
+   Black on any light background (18:1 on warm white). */
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--tap-target-min);
+  padding: var(--space-2xs) var(--space-l);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--colour-black);
+  background-color: var(--colour-warm-white);
+  border: var(--border-xs) solid var(--colour-black);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pill-button:hover {
+  color: var(--colour-warm-white);
+  background-color: var(--colour-black);
+}
+
+/* Text inputs: black border on warm white */
+.text-input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--space-xs) var(--space-m);
+  font: inherit;
+  color: var(--colour-black);
+  background-color: var(--colour-warm-white);
+  border: var(--border-xs) solid var(--colour-black);
+  border-radius: 0;
+}
+
+.text-input::placeholder {
+  /* Softer than body text but still about 9:1 on warm white */
+  color: color-mix(in srgb, var(--colour-black) 75%, var(--colour-warm-white));
 }
 
 /* ---------- Reduced motion ---------- */
