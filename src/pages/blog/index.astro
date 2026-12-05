@@ -34,7 +34,7 @@ const posts = (await getCollection('blog', ({ data }) => data.published)).sort(
         <DirectorySearch label="Search articles" noun="article" plural="articles" id="blog-search">
           <ul class="blog__list">
             {posts.map((post) => (
-              <li data-search-item data-text={`${post.data.title} ${post.data.excerpt}`.toLowerCase()}>
+              <li data-search-item data-text={`${post.data.title} ${post.data.summary}`.toLowerCase()}>
                 <BlogCard post={post} />
               </li>
             ))}

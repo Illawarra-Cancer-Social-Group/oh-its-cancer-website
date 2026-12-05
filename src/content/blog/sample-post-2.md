@@ -2,7 +2,7 @@
 # [PLACEHOLDER] Sample post to show the design. Delete it once real posts are added.
 title: "Article title here (2)"
 date: 2026-12-02
-excerpt: "Excerpt/intro here lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy."
+summary: "Excerpt/intro here lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy."
 published: true
 ---
 

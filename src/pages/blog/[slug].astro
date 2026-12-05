@@ -16,13 +16,13 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const { title, date, excerpt, image, imageAlt } = post.data;
+const { title, date, summary, image, imageAlt } = post.data;
 
 // e.g. "1 December 2026"
 const dateText = date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 
-<PageLayout title={title} description={excerpt} banner={{ eyebrow: dateText, title, colour: 'pink', width: 'half' }} narrow>
+<PageLayout title={title} description={summary} banner={{ eyebrow: dateText, title, colour: 'pink', width: 'half' }} narrow>
   <div class="post__picture" slot="beside">
     {
       image ? (

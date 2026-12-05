@@ -159,8 +159,8 @@ content:
         options:
           format: yyyy-MM-dd
 
-      - name: excerpt
-        label: Excerpt
+      - name: summary
+        label: Summary
         description: One or two sentences shown on the blog page. 40 words or fewer.
         type: text
         required: true
@@ -186,6 +186,7 @@ content:
       - name: body
         label: Post
         type: rich-text
+        required: true
 
   # ---------- Site settings ----------
   - name: site

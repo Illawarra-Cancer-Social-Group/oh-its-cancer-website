@@ -163,11 +163,11 @@ const blog = defineCollection({
           .trim()
           .min(1, { error: 'Every post needs a title.' }),
         date: z.coerce.date({ error: 'Add the date the post goes up.' }),
-        excerpt: z
-          .string({ error: 'Every post needs a short excerpt for the blog page.' })
+        summary: z
+          .string({ error: 'Every post needs a short summary for the blog page.' })
           .trim()
-          .min(1, { error: 'Every post needs a short excerpt for the blog page.' })
-          .refine((text) => wordCount(text) <= 40, { error: 'Keep the excerpt to 40 words or fewer.' }),
+          .min(1, { error: 'Every post needs a short summary for the blog page.' })
+          .refine((text) => wordCount(text) <= 40, { error: 'Keep the summary to 40 words or fewer.' }),
         image: z.preprocess(emptyToUndefined, z.preprocess(toImagePath, image()).optional()),
         imageAlt: z.preprocess(emptyToUndefined, z.string().trim().optional()),
         published: z.boolean({ error: 'Published must be ticked or unticked.' }),
