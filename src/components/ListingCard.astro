@@ -5,9 +5,7 @@
   Shows, in order (AGENTS.md, section 7), styled as the V2 mock-up card:
   - the category, as a small label in the corner
   - the name, as a heading and a link to the organisation's website
-  - the logo, if there is one
   - the summary
-  - region and "Free" (if ticked), as words, not colour
   - phone (a tel: link) and email (a mailto: link), if filled in
 
   The website link opens in the same tab. It has an icon and hidden text
@@ -19,9 +17,7 @@
     listing       (required) The listing's details from src/content/listings/.
     categoryName  (required) The name of the listing's category.
 */
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { REGION_LABELS } from '../content.config';
 
 interface Props {
   listing: CollectionEntry<'listings'>['data'];
@@ -47,18 +43,7 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
     </a>
   </h3>
 
-  {
-    listing.logo && listing.logoAlt && (
-      <Image class="listing-card__logo" src={listing.logo} alt={listing.logoAlt} width={160} />
-    )
-  }
-
   <p class="listing-card__summary">{listing.summary}</p>
-
-  <p class="listing-card__details">
-    <span class="visually-hidden">Region: </span>{REGION_LABELS[listing.region]}
-    {listing.free && <span> · Free</span>}
-  </p>
 
   {
     (listing.phone || listing.email) && (
@@ -138,25 +123,13 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
     margin-inline-start: var(--space-2xs);
   }
 
-  .listing-card__logo {
-    max-height: 5rem;
-    width: auto;
-  }
-
-  .listing-card__summary,
-  .listing-card__details {
+  .listing-card__summary {
     margin: 0;
   }
 
   .listing-card__summary {
     font-size: clamp(1.25rem, 1.15rem + 0.3vw, 1.4rem);
     line-height: 1.4;
-  }
-
-  .listing-card__details {
-    margin-block-start: auto;
-    padding-block-start: var(--space-xs);
-    font-weight: 600;
   }
 
   .listing-card__contact {

@@ -5,9 +5,8 @@
 
   Without JavaScript every published listing is in the page, nothing
   hidden (AGENTS.md, section 7). With JavaScript a filter bar appears
-  above the list: search, category, region and "Free only". Filters are
-  saved in the web address, so results can be shared. Category, region
-  and "Free only" sit inside a "More filters" toggle. Hidden listings use
+  above the list: search and category. Filters are
+  saved in the web address, so results can be shared. Category sits inside a "More filters" toggle. Hidden listings use
   the hidden attribute, and focus never moves when filters change.
 
   - Categories show in their "order" number, then A to Z.
@@ -20,7 +19,6 @@
 */
 import { getCollection } from 'astro:content';
 import ListingCard from './ListingCard.astro';
-import { REGIONS, REGION_LABELS } from '../content.config';
 
 interface Props {
   section: 'products' | 'people' | 'connect';
@@ -81,17 +79,6 @@ const groups = categories
               ))}
             </fieldset>
 
-            <div class="filters__field">
-              <label for="filter-region">Region</label>
-              <select class="text-input" id="filter-region" name="region">
-                <option value="">All regions</option>
-                {REGIONS.map((region) => <option value={region}>{REGION_LABELS[region]}</option>)}
-              </select>
-              <label class="filters__check">
-                <input type="checkbox" name="free" value="1" />
-                Free only
-              </label>
-            </div>
           </div>
         </details>
 
@@ -115,8 +102,6 @@ const groups = categories
                 data-listing
                 data-text={`${listing.data.name} ${listing.data.summary} ${category.data.name}`.toLowerCase()}
                 data-category={category.id}
-                data-region={listing.data.region}
-                data-free={listing.data.free ? '1' : ''}
               >
                 <ListingCard listing={listing.data} categoryName={category.data.name} />
               </li>
@@ -143,8 +128,6 @@ const groups = categories
     function readAddress() {
       const params = new URLSearchParams(location.search);
       form.q.value = params.get('q') ?? '';
-      form.region.value = params.get('region') ?? '';
-      form.free.checked = params.get('free') === '1';
       const categories = params.getAll('category');
       for (const box of form.querySelectorAll<HTMLInputElement>('[name="category"]')) {
         box.checked = categories.includes(box.value);
@@ -155,16 +138,12 @@ const groups = categories
       const data = new FormData(form);
       const words = String(data.get('q') ?? '').toLowerCase().split(/\s+/).filter(Boolean);
       const categories = data.getAll('category');
-      const region = data.get('region');
-      const freeOnly = data.has('free');
 
       let shown = 0;
       for (const item of listings) {
         const match =
           words.every((word) => item.dataset.text!.includes(word)) &&
-          (categories.length === 0 || categories.includes(item.dataset.category!)) &&
-          (!region || item.dataset.region === region) &&
-          (!freeOnly || item.dataset.free === '1');
+          (categories.length === 0 || categories.includes(item.dataset.category!));
         item.hidden = !match;
         if (match) shown++;
       }
