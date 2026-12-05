@@ -45,7 +45,7 @@ The design and features are set by Erin. Don't suggest design, UX or feature imp
 
 1. **WCAG 2.2 AA is the minimum.** No change ships if it fails. See section 5.
 2. **Never weaken, skip or delete a test to make it pass.** Fix the code instead. If a test seems wrong, stop and explain why.
-3. **No backend, database, user accounts or Worker code.** The site is static files only: `wrangler.jsonc` has no `main` field. There are no forms. The only JavaScript is the directory search (see "Directory search" in section 7). Anything dynamic needs approval.
+3. **No backend, database, user accounts or Worker code.** The site is static files only: `wrangler.jsonc` has no `main` field. There are no forms. The only JavaScript is the directory search and the blog search (see section 7). Anything dynamic needs approval.
 4. **No secrets in the code.** The repo is public.
 5. **No new dependencies without asking.** Explain what it does, why it's needed and its size. Prefer no dependency.
 6. **No tracking, analytics or third-party scripts** without approval. No cookie banners needed means no cookies set.
@@ -70,7 +70,7 @@ The design and features are set by Erin. Don't suggest design, UX or feature imp
 | Hosting | Cloudflare Workers with static assets (free plan) | Cloudflare recommends this over Cloudflare Pages for new sites; same free terms. Static file requests are free and unlimited, so bot traffic costs nothing. Builds run through Workers Builds, connected to the GitHub organisation. Chosen over Netlify (Nov 2026) because Netlify's free plan caps publishes and pauses the site when credits run out |
 | Domain and DNS | Domain registered at VentraIP (Erin owns it). DNS hosted on Cloudflare | Nameservers at VentraIP point to Cloudflare. Registration stays at VentraIP |
 | Repo | GitHub organisation, public repo | Created and owned by Abby during the build. Erin joins as an owner at handover (see "Accounts and access" in section 11). Rulesets protect `main`; bypass list is the Pages CMS GitHub App only |
-| Contact | `mailto:` link ("Email us") and Instagram link | No forms. Erin is creating a dedicated Outlook address for the site |
+| Contact | `mailto:` link ("Email us") and Instagram link | No forms. Email: itscancer@outlook.com |
 | Fonts | Self-hosted `.woff2` files in `public/fonts/` | Atkinson Hyperlegible Next (body), Lobster Two (big headings and the menus), Yellowtail (short script words). See "Typography" in section 6 |
 | Tests | Playwright + `@axe-core/playwright` | Run on every page, every pull request |
 
@@ -87,7 +87,7 @@ src/
   layouts/         BaseLayout.astro: head, skip link, header, main, footer. PageLayout: banner + framed panel
   pages/           Routes. [...slug].astro builds every page in content/pages
   scripts/
-    directory-search.js   The directory search. The site's only JavaScript
+    directory-search.js   The directory search. With the blog search, the site's only JavaScript
   content/
     listings/      One file per directory listing
     categories/    One file per category
@@ -125,7 +125,7 @@ Rules:
 - Every page has a unique, descriptive `<title>`.
 
 ### Text and logo
-- **Home page:** the marquee sign artwork (`src/assets/home/marquee-sign.png`) is the site logo, used as an image inside the `<h1>` with alt text "Oh Shit! It's Cancer! We're in this together". Logos are exempt from WCAG's images-of-text rule. Always spell the alt text out in full, never "Sh!t".
+- **Home page:** the marquee sign artwork (`src/assets/home/marquee-sign.png`) is the site logo, used as an image inside the `<h1>` with alt text "Oh Shit! It's Cancer! Now what?" (matches the words on the sign). Logos are exempt from WCAG's images-of-text rule. Always spell the alt text out in full, never "Sh!t".
 - **All other pages:** the "It's Cancer! Now what?" logo artwork (`src/assets/site/its-cancer-logo-sm.png`, rendered by `SiteLogo`) is the site title, in the header and footer, inside a link to Home. The link's accessible name is "It's Cancer! Now what? Home".
 - **"Chookas!"** in the Home intro banner is real text in Yellowtail, gold with a thick black outline. Its explanation sits right under it as real text (see section 8).
 - Body text at least 18px (1.125rem), line height at least 1.5.
@@ -486,13 +486,14 @@ Mostly text articles with some images.
 | `published` | true/false | yes | Unpublished posts never build |
 
 - **Blog index** (`/blog`): list of published posts, newest first, each with title (link), date and summary. If there are more than 20 posts, add simple numbered pages.
+- **Blog search** (kept by Abby, Dec 2026): a search box at the top of the blog index that searches post titles and summaries. Same privacy and accessibility rules as "Directory search" above: runs in the browser only, nothing sent, saved or added to the URL, visible label, results announced, works without JavaScript.
 - **Post page** (`/blog/<slug>`): title, date, optional image, body, and a "Back to all posts" link.
 - Sample posts are placeholders only. Remove them or mark them unpublished before go-live.
 
 ### Contact (Connect page)
 
-- An "Email us" button: a normal `mailto:` link to Erin's site email [PLACEHOLDER: Erin's new Outlook address].
-- A link to Instagram: @_its_cancer_ (https://www.instagram.com/_its_cancer_/). No Facebook.
+- An "Email us" button: a normal `mailto:` link to Erin's site email itscancer@outlook.com (Erin may change it later).
+- A link to Instagram: @_its_cancer_ (https://www.instagram.com/_its_cancer_). No Facebook.
 - No phone numbers. No forms.
 - No privacy page needed: the site collects no personal information and sets no cookies.
 
@@ -528,7 +529,6 @@ If donations are added later:
   - DRAFT WORDING.odt has state-by-state community group headings (NSW, NT, QLD, TAS, VIC, WA, no links yet) that were meant for Connect. Now that Connect is a contact page, where do they go?
   - About page copy and illustration.
   - Blog theatre name, colour and illustration.
-  - Erin's site email address.
   - Typos to confirm with Erin, not silently fix in names: "Widly Ready", "@hesimplegiftofabag", "Our Mob and Cancer (" (unclosed bracket).
 
 ### Content notes
