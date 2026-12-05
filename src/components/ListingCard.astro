@@ -10,8 +10,8 @@
 
   The website link opens in the same tab. It has an icon and hidden text
   "(external site)" so screen reader users know they're leaving (section 5).
-  The name's link stretches over the whole card (one big target), and the
-  phone and email links sit on top of it, so no link is nested in another.
+  The card itself is not a link: only the name is. Phone and email are
+  their own separate links (AGENTS.md, section 5).
 
   Props:
     listing       (required) The listing's details from src/content/listings/.
@@ -66,7 +66,7 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
 <style>
   /* V2 card: the page's colour (--card-colour, set by the page), thick black
      border and solid shadow from .box-card. Black on every pastel passes (10:1+).
-     The whole card is clickable: the name's link stretches over it. */
+     Only the name is a link, not the whole card. */
   .listing-card {
     display: flex;
     flex-direction: column;
@@ -91,30 +91,12 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
     letter-spacing: 0.02em;
   }
 
+  /* Underlined, so it's clearly a link. The standard focus outline from global.css applies */
   .listing-card__name a {
     color: var(--colour-black);
-    text-decoration: none;
-  }
-
-  /* Stretches the link over the whole card, so it's a big easy target */
-  .listing-card__name a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .listing-card:hover .listing-card__name a {
     text-decoration: underline;
-    text-decoration-thickness: 0.1em;
-  }
-
-  /* The focus outline goes round the whole card */
-  .listing-card:has(.listing-card__name a:focus-visible) {
-    outline: var(--focus-width) solid var(--colour-focus-on-light);
-    outline-offset: var(--focus-offset);
-  }
-  .listing-card__name a:focus-visible {
-    outline: none;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.15em;
   }
 
   .listing-card__external-icon {
@@ -133,9 +115,8 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
   }
 
   .listing-card__contact {
-    position: relative; /* sits above the stretched card link */
-    z-index: 1;
     margin: 0;
+    margin-block-start: auto; /* keeps phone and email at the bottom of the card */
     padding: 0;
     list-style: none;
   }

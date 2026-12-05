@@ -1,0 +1,83 @@
+---
+/*
+  DirectorySearch: the search box for the directory pages and the blog.
+
+  Put the list you want searched inside this component. Mark each item with
+  data-search-item and a lower-case data-text (the words to search), and
+  each category with data-search-group. The script in
+  src/scripts/directory-search.js does the rest (AGENTS.md, section 7).
+
+  No form, so nothing can be submitted. The box is hidden until the script
+  runs, so visitors without JavaScript just see the full list.
+
+  Props:
+    label   (required) The visible label, e.g. "Search products".
+    noun    (required) One item, e.g. "listing". Used in "1 listing found".
+    plural  (required) Many items, e.g. "listings".
+    id      (optional) A unique id for the box. Default "search".
+*/
+interface Props {
+  label: string;
+  noun: string;
+  plural: string;
+  id?: string;
+}
+
+const { label, noun, plural, id = 'search' } = Astro.props;
+---
+
+<div data-search>
+  <div class="search" role="search" aria-labelledby={`${id}-label`} data-search-box data-noun={noun} data-plural={plural} hidden>
+    <label class="search__label" id={`${id}-label`} for={`${id}-input`}>{label}</label>
+    <input class="text-input" id={`${id}-input`} type="search" autocomplete="off" />
+    <p class="search__count" aria-live="polite" data-search-count></p>
+  </div>
+
+  <div class="search__none" data-search-none hidden>
+    <p>No {plural} match that search.</p>
+    <button class="pill-button" type="button" data-search-clear>Clear search</button>
+  </div>
+
+  <slot />
+</div>
+
+<script>
+  import '../scripts/directory-search.js';
+</script>
+
+<style>
+  /* A bold label and a wide black-bordered box, from the V2 mock-up.
+     Black text on the warm white or butter panel (16:1 or better). */
+  .search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    max-width: 46rem;
+    margin: 0 auto var(--space-2xl);
+  }
+
+  .search__label {
+    font-size: var(--text-h3);
+    font-weight: 700;
+  }
+
+  .search__count {
+    margin: 0;
+    min-height: 1.6em; /* keeps the page from jumping when the count appears */
+    font-weight: 700;
+  }
+
+  .search__none {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    margin-block-end: var(--space-xl);
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .search__none p {
+    margin: 0;
+  }
+</style>
