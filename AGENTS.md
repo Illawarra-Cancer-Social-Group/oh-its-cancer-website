@@ -328,7 +328,7 @@ Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/
 - `TextBlock`: plain content on any surface, for About, Connect, blog posts and anything Erin adds.
 - Footer: black curtain texture (the same texture sits behind every page), site logo, footer nav, copyright bar.
 
-**Stage rigging (V3, Dec 2026):** the Products and People panels have a theatre stage behind their content: a ceiling bar with lights across the top, and trusses, a costume rack, a wig head and crates across the bottom. It's one reusable component (`StageBackdrop`, with `ceiling` and `base` pictures), switched on with the `stage` option on `PageLayout`. Every page uses the shared pictures for now; Abby will make different stage art for each page, so each page can pass its own. The black curtain texture is the full-bleed page background behind the panel. The red curtain picture is gone.
+**Stage rigging (V3, Dec 2026):** the Products and People panels have a theatre stage behind their content: a ceiling bar with lights across the top, and trusses, a costume rack, a wig head and crates across the bottom. It's one reusable component (`StageBackdrop`, with `ceiling` and `base` pictures), switched on with the `stage` option on `PageLayout`. Every page uses the shared pictures for now. Erin supplies all images, including any different stage art per page; each page can pass its own. The black curtain texture is the full-bleed page background behind the panel. The red curtain picture is gone.
 - Computers and big tablets (960px wide or more, at least 600px tall): the stage stays still while the listing cards scroll over it. It's a sticky layer inside the panel, not a fixed background (those break on iPhones). The layer starts at the top of the panel and stops at its bottom, so the costumes and crates line up with the panel's bottom edge and it never covers the footer. The ceiling is pinned to the top at full panel width. The bottom picture is cropped from its top, so any cropping takes the tops of the trusses.
 - Phones, short screens (under 600px tall) and `prefers-reduced-motion: reduce`: the stage scrolls with the page. The ceiling sits at the top of the panel and the costumes sit at the bottom, after the last listing.
 - Both pictures are decoration: `alt=""`, inside an `aria-hidden` wrapper, lazy-loaded.
@@ -363,11 +363,11 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 
 | Plain label | Theatre name | Page type | Illustration | Colour |
 |---|---|---|---|---|
-| About | The Program | Content | TBC | Mint |
+| About | The Program | Content | Speaker box | Mint |
 | Products | Costuming | Directory | Monster hand | Butter |
 | People | Props | Directory | Masks | Pink |
 | Connect | Rehearsals | Contact | Notepad | Green |
-| Blog | TBC | Blog index and posts | TBC | TBC (from the approved palette) |
+| Blog | None (decided Dec 2026) | Blog index and posts | Red Cadillac | Pink |
 
 ---
 
@@ -511,11 +511,11 @@ Mostly text articles with some images.
 | Plain label | Theatre name | Contents |
 |---|---|---|
 | Home | | Hero, IntroBanner ("Chookas!"), section cards (About, Products, People, Connect), Synopsis |
-| About | The Program | Page built from sections (SplitTextImage, TextBlock). Copy to come from Erin |
+| About | The Program | Erin's story (`src/content/pages/about.md`) beside a tilted theatre photo |
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
 | Connect | Rehearsals | "Email us" mailto link and Instagram link |
-| Blog | TBC | Blog index and posts |
+| Blog | | Blog index and posts |
 
 ### Not included (Erin may add these herself after handover)
 Forms, organisation registration and listing fees, donations, map, events, registry, site-wide search, directory filters.
@@ -532,12 +532,17 @@ If donations are added later:
   - People: Additional Support; Unique End of Life Planning; Australia Wide Support; Emotional and Grief Support Phone Numbers
 - Products and People pages each have intro copy at the top of LINKS.odt.
 - **Images:** Erin may swap images during review. Treat these as content changes: new master files in `src/assets/`, processed as in section 5.
-- **Open questions for Abby (don't fill them in):**
-  - DRAFT WORDING.odt has state-by-state community group headings (NSW, NT, QLD, TAS, VIC, WA, no links yet) that were meant for Connect. Now that Connect is a contact page, where do they go?
-  - About page copy and illustration.
-  - Blog theatre name, colour and illustration.
-  - Erin to confirm the Australia Counselling number (1300 855 148) and supply one-line summaries for the five phone lines (Lifeline, Beyond Blue, Griefline, MensLine Australia, Australia Counselling). They currently show "[PLACEHOLDER: one-line description from Erin]".
-  - Typos to confirm with Erin, not silently fix in names: "Widly Ready", "@hesimplegiftofabag", "Our Mob and Cancer (" (unclosed bracket).
+- **Still needed from Erin (checked against the live site, 6 Dec 2026). Don't fill these in:**
+  - Summaries for 42 listings that show "[PLACEHOLDER: short description]".
+  - One-line summaries for the five phone lines (Lifeline, Beyond Blue, Griefline, MensLine Australia, Australia Counselling), which show "[PLACEHOLDER: one-line description from Erin]". Erin to confirm the Australia Counselling number (1300 855 148).
+  - People page intro (`src/pages/people.astro` shows "[PLACEHOLDER: one or two sentences introducing the People page]").
+  - Real blog posts. The four sample posts must be removed or unpublished before go-live.
+  - Confirm the spelling of "Widly Ready" against the business's own site. Don't change it until Erin confirms.
+  - State-by-state community group headings in DRAFT WORDING.odt (NSW, NT, QLD, TAS, VIC, WA, no links yet). They aren't on the site. Erin to send links (to add as a People category) or leave them for after handover.
+- **Still to build before handover (Abby, after the preview feedback round):** the CMS build for pages and navigation. Right now the main pages are `.astro` files in `src/pages/` and the nav is hard-coded in `src/navigation.ts`, so "Pages" and "Navigation" in section 7 describe the target, not the current code. Erin can't build pages or edit the menu in the CMS until this is done. When building it, move the current live text into the CMS content files. Don't rebuild from the old drafts, or Erin's feedback edits get lost.
+- **Also still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
+- **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).
+- **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
 ### Content notes
 - Spell check before go-live, but company names often have unusual spelling on purpose: check each against the company's own site before changing it.
@@ -567,7 +572,7 @@ Rules:
   - reduced motion turned on
   - the Cloudflare preview link on a real phone
   - after a change to the search: a screen reader (VoiceOver on iPhone is fine) announces the results count
-- A scheduled GitHub Action checks external listing links weekly and opens an issue listing broken ones.
+- A scheduled GitHub Action checks external listing links monthly and opens an issue listing broken ones. **Not built yet** (still to build before handover, see section 8).
 
 ---
 
@@ -633,7 +638,7 @@ Stop and get help if a pull request:
 3. Run `npm audit` and fix anything high or critical.
 4. Log in to Pages CMS and make a test edit.
 5. Check the domain renewal date and the card on file.
-6. Review the broken-link issues from the weekly checker.
+6. Review the broken-link issues from the monthly checker.
 7. Confirm 2FA, recovery codes and the backup owner are still current.
 
 ---
