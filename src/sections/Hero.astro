@@ -151,17 +151,23 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
     }
 
     .hero__inner {
+      --sign-width: 54%;
       position: absolute;
       inset: 0 var(--page-gutter);
       width: auto;
       margin-inline: auto;
     }
 
+    /* The sign stands on the bottom edge of the hero (its posts reach the ground), and
+       the woman is sized from the sign so the sign always looks about 20% bigger than
+       she does. Both pictures are measured by height: the sign picture is 1.094 times
+       as wide as it is tall and the woman 0.761 times, so her width is the sign's
+       width x (0.761 / 1.094) / 1.2 = 0.58. */
     .hero__title {
       position: absolute;
       left: 0;
-      top: clamp(4rem, 9vw, 9rem);
-      width: 54%;
+      bottom: 0;
+      width: var(--sign-width);
       margin: 0;
       translate: none;
     }
@@ -169,7 +175,7 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
     .hero__woman {
       z-index: 1;
       right: -1%;
-      width: 37%;
+      width: calc(var(--sign-width) * 0.58);
       max-width: none;
     }
   }
