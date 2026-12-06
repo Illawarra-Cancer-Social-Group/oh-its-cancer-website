@@ -6,6 +6,6 @@ Everything Erin edits in Pages CMS lives here, one file per item.
 - `listings/`: one YAML file per directory listing.
 - `pages/`: page content built from sections (later).
 
-The rules each file must follow are in `src/content.config.ts` (checked by the build) and `.pages.yml` (shown in the CMS). Keep the two in sync. Logos uploaded in the CMS go to `src/assets/logos/`.
+The rules each file must follow are in `src/content.config.ts` (checked by the build) and `.pages.yml` (shown in the CMS). Keep the two in sync.
 
 The `categories/` and `listings/` folders appear once the first item is added in the CMS.

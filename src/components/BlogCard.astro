@@ -1,7 +1,7 @@
 ---
 /*
   BlogCard: one post on the blog page (V2 mock-up): picture on the left,
-  then title, excerpt and a "Read now" button.
+  then title, summary and a "Read now" button.
 
   The whole card is one link to the post, named by the post title
   (AGENTS.md, section 5). "Read now" is only a visual cue inside it.
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, excerpt, image } = post.data;
+const { title, summary, image } = post.data;
 ---
 
 <article class="blog-card box-card">
@@ -36,7 +36,7 @@ const { title, excerpt, image } = post.data;
     <h2 class="blog-card__title">
       <a href={`/blog/${post.id}/`}>{title}</a>
     </h2>
-    <p class="blog-card__excerpt">{excerpt}</p>
+    <p class="blog-card__summary">{summary}</p>
     <span class="pill-button blog-card__cue" aria-hidden="true">Read now →</span>
   </div>
 </article>
@@ -103,7 +103,7 @@ const { title, excerpt, image } = post.data;
     outline: none;
   }
 
-  .blog-card__excerpt {
+  .blog-card__summary {
     margin: 0 0 var(--space-m);
   }
 </style>

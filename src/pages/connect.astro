@@ -32,6 +32,9 @@ const { colour, illustration } = navItem('/connect/');
         site.instagram ? (
           <a class="pill-button" href={site.instagram}>
             Instagram
+            <svg class="connect__external-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">
+              <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+            </svg>
             <span class="visually-hidden">(external site)</span>
           </a>
         ) : (
@@ -73,6 +76,12 @@ const { colour, illustration } = navItem('/connect/');
   .connect__detail {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .connect__external-icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+    margin-inline-start: var(--space-2xs);
   }
 
   .connect__star {

@@ -4,11 +4,8 @@
   under its category headings.
 
   Without JavaScript every published listing is in the page, nothing
-  hidden (AGENTS.md, section 7). With JavaScript a filter bar appears
-  above the list: search, category, region and "Free only". Filters are
-  saved in the web address, so results can be shared. Category, region
-  and "Free only" sit inside a "More filters" toggle. Hidden listings use
-  the hidden attribute, and focus never moves when filters change.
+  hidden. With JavaScript a search box appears above the list (see
+  DirectorySearch.astro and AGENTS.md, section 7). There are no filters.
 
   - Categories show in their "order" number, then A to Z.
   - Listings show A to Z within each category.
@@ -16,17 +13,18 @@
   - A category with no published listings isn't shown.
 
   Props:
-    section  (required) "products", "people" or "connect".
+    section  (required) "products" or "people".
 */
 import { getCollection } from 'astro:content';
 import ListingCard from './ListingCard.astro';
-import { REGIONS, REGION_LABELS } from '../content.config';
+import DirectorySearch from './DirectorySearch.astro';
 
 interface Props {
-  section: 'products' | 'people' | 'connect';
+  section: 'products' | 'people';
 }
 
 const { section } = Astro.props;
+const searchLabel = section === 'products' ? 'Search products' : 'Search people';
 
 const allCategories = await getCollection('categories');
 const categories = allCategories
@@ -61,227 +59,25 @@ const groups = categories
   groups.length === 0 ? (
     <p class="directory__empty">There are no listings here yet. Please check back soon.</p>
   ) : (
-    <div class="directory" data-directory>
-      {/* Shown by the script below; without JavaScript there's nothing to filter with */}
-      <form class="filters" role="search" aria-label="Filter listings" hidden>
-        <label class="filters__search-label" for="filter-search">Search listings</label>
-        <input class="text-input" id="filter-search" name="q" type="search" autocomplete="off" placeholder="Type to search…" />
-
-        <!-- Extra filters stay tucked away, so the page looks as calm as the mock-up -->
-        <details class="filters__more">
-          <summary>More filters</summary>
-          <div class="filters__more-inner">
-            <fieldset class="filters__field">
-              <legend>Category</legend>
-              {groups.map(({ category }) => (
-                <label class="filters__check">
-                  <input type="checkbox" name="category" value={category.id} />
-                  {category.data.name}
-                </label>
-              ))}
-            </fieldset>
-
-            <div class="filters__field">
-              <label for="filter-region">Region</label>
-              <select class="text-input" id="filter-region" name="region">
-                <option value="">All regions</option>
-                {REGIONS.map((region) => <option value={region}>{REGION_LABELS[region]}</option>)}
-              </select>
-              <label class="filters__check">
-                <input type="checkbox" name="free" value="1" />
-                Free only
-              </label>
-            </div>
-          </div>
-        </details>
-
-        <div class="filters__status">
-          <p class="filters__count" aria-live="polite" data-count></p>
-          <button class="pill-button" type="reset">Clear filters</button>
-        </div>
-      </form>
-
-      <p class="filters__none" hidden data-none>
-        No listings match your search or filters. Try different words, or clear the filters to see everything.
-      </p>
-
+    <DirectorySearch label={searchLabel} noun="listing" plural="listings" id={`${section}-search`}>
       {groups.map(({ category, listings }) => (
-        <section class="directory__group" aria-labelledby={`category-${category.id}`} data-group>
+        <section class="directory__group" aria-labelledby={`category-${category.id}`} data-search-group>
           <h2 id={`category-${category.id}`}>{category.data.name}</h2>
           {category.data.description && <p>{category.data.description}</p>}
           <ul class="directory__list">
             {listings.map((listing) => (
-              <li
-                data-listing
-                data-text={`${listing.data.name} ${listing.data.summary} ${category.data.name}`.toLowerCase()}
-                data-category={category.id}
-                data-region={listing.data.region}
-                data-free={listing.data.free ? '1' : ''}
-              >
+              <li data-search-item data-text={`${listing.data.name} ${listing.data.summary} ${category.data.name}`.toLowerCase()}>
                 <ListingCard listing={listing.data} categoryName={category.data.name} />
               </li>
             ))}
           </ul>
         </section>
       ))}
-    </div>
+    </DirectorySearch>
   )
 }
 
-<script>
-  // Directory filters. Runs only with JavaScript; the full list works without it.
-  // shortcut: filters in the browser, fine under about 500 listings per section (AGENTS.md, section 7)
-  const directory = document.querySelector<HTMLElement>('[data-directory]');
-  if (directory) {
-    const form = directory.querySelector('form')!;
-    const count = directory.querySelector<HTMLElement>('[data-count]')!;
-    const none = directory.querySelector<HTMLElement>('[data-none]')!;
-    const listings = [...directory.querySelectorAll<HTMLElement>('[data-listing]')];
-    const groups = [...directory.querySelectorAll<HTMLElement>('[data-group]')];
-
-    // Fill the form from the web address, so shared links and the back button show the same results
-    function readAddress() {
-      const params = new URLSearchParams(location.search);
-      form.q.value = params.get('q') ?? '';
-      form.region.value = params.get('region') ?? '';
-      form.free.checked = params.get('free') === '1';
-      const categories = params.getAll('category');
-      for (const box of form.querySelectorAll<HTMLInputElement>('[name="category"]')) {
-        box.checked = categories.includes(box.value);
-      }
-    }
-
-    function applyFilters() {
-      const data = new FormData(form);
-      const words = String(data.get('q') ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-      const categories = data.getAll('category');
-      const region = data.get('region');
-      const freeOnly = data.has('free');
-
-      let shown = 0;
-      for (const item of listings) {
-        const match =
-          words.every((word) => item.dataset.text!.includes(word)) &&
-          (categories.length === 0 || categories.includes(item.dataset.category!)) &&
-          (!region || item.dataset.region === region) &&
-          (!freeOnly || item.dataset.free === '1');
-        item.hidden = !match;
-        if (match) shown++;
-      }
-      for (const group of groups) {
-        group.hidden = !group.querySelector('[data-listing]:not([hidden])');
-      }
-      none.hidden = shown > 0;
-      count.textContent = `Showing ${shown} of ${listings.length} ${listings.length === 1 ? 'listing' : 'listings'}`;
-
-      // Save the filters in the web address (empty ones left out)
-      const params = new URLSearchParams();
-      for (const [key, value] of data) if (value) params.append(key, String(value));
-      const query = params.toString();
-      history.replaceState(null, '', query ? `?${query}` : location.pathname);
-    }
-
-    let timer: number | undefined;
-    form.addEventListener('input', (event) => {
-      clearTimeout(timer);
-      // Wait for a short pause in typing before searching; other filters apply at once
-      const delay = (event.target as HTMLElement).id === 'filter-search' ? 300 : 0;
-      timer = window.setTimeout(applyFilters, delay);
-    });
-    // The reset event fires before the form clears, so filter on the next tick
-    form.addEventListener('reset', () => setTimeout(applyFilters));
-    form.addEventListener('submit', (event) => event.preventDefault());
-
-    readAddress();
-    applyFilters();
-    form.hidden = false;
-  }
-</script>
-
 <style>
-  /* Search bar from the V2 mock-up: a bold label and a wide black-bordered box.
-     Black text on the warm white panel (18:1). */
-  .filters {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-    max-width: 46rem;
-    margin: 0 auto var(--space-2xl);
-  }
-
-  .filters__search-label {
-    font-size: var(--text-h3);
-    font-weight: 700;
-  }
-
-  .filters__more summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target-min);
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .filters__more-inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-m) var(--space-2xl);
-    padding: var(--space-m) 0;
-  }
-
-  .filters__field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .filters__field > label:not(.filters__check),
-  .filters legend {
-    font-weight: 700;
-  }
-
-  .filters select {
-    width: auto;
-  }
-
-  /* Checkbox labels: the whole label is the tap target, at least 44px tall */
-  .filters .filters__check {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    min-height: var(--tap-target-min);
-  }
-
-  .filters input[type='checkbox'] {
-    width: 1.5rem;
-    height: 1.5rem;
-    margin: 0;
-    accent-color: var(--colour-black);
-  }
-
-  .filters__status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
-  }
-
-  .filters__count {
-    margin: 0;
-    font-weight: 700;
-  }
-
-  .filters__none {
-    text-align: center;
-    font-weight: 700;
-  }
-
   .directory__group + .directory__group {
     margin-block-start: var(--space-3xl);
   }

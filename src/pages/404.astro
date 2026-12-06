@@ -1,0 +1,18 @@
+---
+/*
+  "Page not found" page. Cloudflare shows it for any address that doesn't
+  exist (set by "not_found_handling" in wrangler.jsonc). It uses the same
+  frame as every other page, with a plain message and a link home.
+*/
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Page not found"
+  description="We couldn’t find that page."
+  banner={{ title: 'Page not found', colour: 'butter' }}
+  narrow
+>
+  <p>Sorry, we couldn’t find that page. It may have moved, or the address may have a typo.</p>
+  <p><a class="pill-button" href="/">Back to the home page</a></p>
+</PageLayout>
