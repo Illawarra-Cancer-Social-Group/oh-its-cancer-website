@@ -1,25 +1,22 @@
 ---
 /*
-  SiteNav: the main menu in the header.
+  SiteNav: the main menu in the header, from the V2 mock-ups.
 
-  Shows the plain label of every item in src/navigation.ts, in capitals
-  with a line between them, as in the mock-up. Theatre names appear on
-  the pages themselves, not in the menu.
+  Plain labels from src/navigation.ts in Lobster Two, with a small mustard
+  sparkle between them on wider screens. The page you're on is marked with
+  aria-current="page" (for screen readers) plus mint text and an underline
+  (for everyone else), so it doesn't rely on colour alone.
 
-  The page you're on is marked with aria-current="page" (for screen
-  readers) and a thick mustard underline (for everyone else), so it
-  doesn't rely on colour alone.
-
-  On small screens the items wrap onto more lines. No JavaScript, no
-  hidden menu to open.
+  On phones the items wrap onto two lines. No JavaScript, no hidden menu.
 
   Props: none.
 */
 import { NAV_ITEMS } from '../navigation';
 
-// "/products" and "/products/" are the same page
+// "/products" and "/products/" are the same page. Blog posts count as "Blog".
 const normalise = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 const currentPath = normalise(Astro.url.pathname);
+const isCurrent = (href: string) => currentPath === href || (href === '/blog/' && currentPath.startsWith('/blog/'));
 ---
 
 <nav class="site-nav" aria-label="Main">
@@ -27,11 +24,7 @@ const currentPath = normalise(Astro.url.pathname);
     {
       NAV_ITEMS.map((item) => (
         <li class="site-nav__item">
-          <a
-            class="site-nav__link"
-            href={item.href}
-            aria-current={normalise(item.href) === currentPath ? 'page' : undefined}
-          >
+          <a class="site-nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
             {item.label}
           </a>
         </li>
@@ -44,7 +37,9 @@ const currentPath = normalise(Astro.url.pathname);
   .site-nav__list {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
+    gap: 0 var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -54,56 +49,45 @@ const currentPath = normalise(Astro.url.pathname);
     display: flex;
     align-items: center;
     max-width: none;
-    color: var(--colour-text-on-dark);
   }
 
-  /* Phones: items wrap, with space between them */
-  .site-nav__list {
-    gap: 0 var(--space-l);
-  }
-
-  /* Wider screens: everything fits on one line, so add the thin line between
-     items from the mock-up. It's decoration only, drawn with CSS rather than
-     typed into the text, so screen readers don't read it out. */
+  /* A four-point sparkle between items: decoration drawn with CSS, so screen readers skip it */
   @media (min-width: 48rem) {
-    .site-nav__list {
-      gap: 0;
-    }
-
     .site-nav__item + .site-nav__item::before {
       content: '';
-      display: inline-block;
-      width: 2px;
-      height: 1.1em;
-      margin-inline: var(--space-s);
-      background-color: currentColor;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin-inline: var(--space-xs);
+      background-color: var(--colour-mustard);
+      mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z"/></svg>')
+        center / contain no-repeat;
     }
   }
 
-  /* Warm white on night: approved pair 15.05:1. Short capitalised labels are fine (section 5) */
+  /* Warm white on the dark curtain or night sky: approved pair */
   .site-nav__link {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap-target-min);
-    min-width: var(--tap-target-min);
-    color: var(--colour-text-on-dark);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    padding-inline: var(--space-xs);
+    color: var(--colour-warm-white);
+    font-family: var(--font-display);
+    font-size: var(--text-nav);
     text-decoration: none;
-    /* Equal borders top and bottom keep the text centred; the bottom one
-       turns mustard on the current page */
-    border-block: 4px solid transparent;
+    text-shadow: 0.06em 0.06em 0 var(--colour-black);
   }
 
   .site-nav__link:hover {
     text-decoration: underline;
-    text-decoration-thickness: 0.1em;
-    text-underline-offset: 0.25em;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
   }
 
-  /* The page you're on: mustard on night, approved pair 8.89:1 */
+  /* The page you're on: mint (approved on dark) with a thick underline */
   .site-nav__link[aria-current='page'] {
-    border-bottom-color: var(--colour-mustard);
+    color: var(--colour-mint);
+    text-decoration: underline;
+    text-decoration-thickness: 0.1em;
+    text-underline-offset: 0.25em;
   }
 </style>

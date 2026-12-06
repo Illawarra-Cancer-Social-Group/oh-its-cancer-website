@@ -14,8 +14,8 @@ playwright/.cache/
 .env
 .env.*
 
-# Netlify local folder
-.netlify/
+# Cloudflare local folder
+.wrangler/
 
 # Mac files
 .DS_Store

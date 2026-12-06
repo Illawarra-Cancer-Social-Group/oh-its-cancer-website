@@ -1,0 +1,69 @@
+---
+/*
+  Blog post page (V2 mock-up): the post date and title on a pink banner,
+  the post picture beside it, then the post text on a warm white panel.
+  One page is made for every published post in src/content/blog/.
+*/
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import PageLayout from '../../layouts/PageLayout.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => data.published);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, date, summary, image, imageAlt } = post.data;
+
+// e.g. "1 December 2026"
+const dateText = date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<PageLayout title={title} description={summary} banner={{ eyebrow: dateText, title, colour: 'pink', width: 'half' }} narrow>
+  <div class="post__picture" slot="beside">
+    {
+      image ? (
+        <Image src={image} alt={imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(min-width: 56rem) 40vw, 90vw" />
+      ) : (
+        <ImagePlaceholder label="Blog image needed" />
+      )
+    }
+  </div>
+
+  <div class="post">
+    <Content />
+    <p class="post__back">
+      <a class="pill-button" href="/blog/"><span aria-hidden="true">←</span> All articles</a>
+    </p>
+  </div>
+</PageLayout>
+
+<style>
+  .post__picture {
+    border: var(--border-xs) solid var(--colour-black);
+    box-shadow: var(--shadow-m);
+  }
+
+  .post__picture :global(img) {
+    width: 100%;
+  }
+
+  /* Black on warm white: approved pair 18.47:1 */
+  .post {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
+  .post :global(h2) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-h2);
+  }
+
+  .post__back {
+    margin-block-start: var(--space-2xl);
+  }
+</style>

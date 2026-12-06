@@ -1,42 +1,47 @@
 ---
 /*
-  BaseLayout: the frame around every page.
+  BaseLayout: the frame around every page (V2 mock-ups).
 
-  It adds the page <head>, the skip link, the site header, the <main>
-  area and the footer. Every page should use this layout, so the header
-  and navigation stay the same everywhere.
+  It adds the page <head>, the skip link, the header (logo and menu), the
+  <main> area and the footer, all on the dark stage-curtain background.
+  Every page uses this layout, so the header and menu stay the same everywhere.
 
   Props:
     title        (required) What this page is about, e.g. "About us".
-                 It's shown in the browser tab as "About us | Oh Shit! It's Cancer. Now What?".
+                 Shown in the browser tab as "About us | Oh Shit! It's Cancer. Now What?".
                  Every page needs a different title.
     description  (optional) One sentence for search engines and link previews.
+    home         (optional) true on the home page only: the menu floats over
+                 the hero picture and the header logo is left out, because the
+                 big marquee sign is the logo there.
 
-  Usage:
-    <BaseLayout title="About us">
-      <div class="container">
-        <h1>About us</h1>
-        ...
-      </div>
-    </BaseLayout>
-
-  Section pages (About us, Products, People, Connect) use SectionLayout,
-  which wraps this layout and adds the coloured band and content panel.
+  Inner pages (About us, Products, People, Connect, Blog) use PageLayout,
+  which wraps this layout and adds the banner and content panel.
 */
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
 import SkipLink from '../components/SkipLink.astro';
 import SiteNav from '../components/SiteNav.astro';
+import SiteLogo from '../components/SiteLogo.astro';
+import Starburst from '../components/Starburst.astro';
+import { NAV_ITEMS } from '../navigation';
+import site from '../data/site.json';
+import curtain from '../assets/backgrounds/curtain.jpg';
 
 interface Props {
   title: string;
   description?: string;
+  home?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, home = false } = Astro.props;
 
 const siteName = 'Oh Shit! It’s Cancer. Now What?';
 const pageTitle = `${title} | ${siteName}`;
 const year = new Date().getFullYear();
+
+// The curtain picture, made smaller and saved as WebP for speed
+const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', quality: 70 });
 ---
 
 <!doctype html>
@@ -45,82 +50,84 @@ const year = new Date().getFullYear();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <!-- Start loading the main body font early, so text doesn't jump when it arrives -->
-    <link
-      rel="preload"
-      href="/fonts/atkinson-hyperlegible-next-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <!-- Start loading the main fonts early, so text doesn't jump when they arrive -->
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/lobster-two-latin.woff2" as="font" type="font/woff2" crossorigin />
     {description && <meta name="description" content={description} />}
   </head>
-  <body>
+  <body class="surface-dark" style={`--curtain: url('${curtainBg.src}');`}>
     <SkipLink />
 
-    <header class="site-header surface-dark">
-      <div class="container site-header__inner">
-        <!-- The site title is real text, not an image (AGENTS.md, section 5) -->
-        <a class="site-title" href="/">{siteName}</a>
+    <header class:list={['site-header', { 'site-header--home': home }]}>
+      <div class="site-header__inner">
+        {
+          !home && (
+            <div class="site-header__brand">
+              <Starburst shape="atomic" class="star star--pink site-header__star-1" />
+              <Starburst shape="atomic" class="star star--mint site-header__star-2" />
+              <SiteLogo href="/" />
+            </div>
+          )
+        }
         <SiteNav />
       </div>
     </header>
 
-    <!-- No width limit here: section pages paint their colour edge to edge.
-         Pages put their content inside class="container". -->
     <main id="main" tabindex="-1">
       <slot />
     </main>
 
-    <footer class="site-footer surface-dark">
-      <div class="container">
-        <p>© {year} Illawarra Cancer Social Group</p>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="site-footer__brand">
+          <Starburst shape="atomic" class="star star--mint site-footer__star-1" />
+          <SiteLogo size="l" />
+        </div>
+
+        <!-- The same menu as the header -->
+        <nav class="site-footer__nav" aria-label="Footer">
+          <ul>
+            {
+              NAV_ITEMS.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="site-footer__stars" aria-hidden="true">
+          <Starburst class="star star--butter site-footer__sparkle-1" />
+          <Starburst class="star star--butter site-footer__sparkle-2" />
+          <Starburst class="star star--butter site-footer__sparkle-3" />
+          <Starburst shape="atomic" class="star star--pink site-footer__star-2" />
+          <Starburst shape="atomic" class="star star--mint site-footer__star-3" />
+        </div>
+      </div>
+
+      <div class="site-footer__base">
+        <p>© {year}. {site.organisation}. All rights reserved.</p>
       </div>
     </footer>
   </body>
 </html>
 
 <style>
-  /* Header and footer: warm white text on night, approved pair 15.05:1 */
-  .site-header,
-  .site-footer {
-    background-color: var(--colour-night);
-    color: var(--colour-text-on-dark);
-  }
-
-  /* Title on the left, menu on the right; they stack when there isn't room */
-  .site-header__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs) var(--space-xl);
-    padding-block: var(--space-s);
-  }
-
-  .site-title {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target-min);
-    color: var(--colour-text-on-dark);
-    font-family: var(--font-display);
-    font-size: var(--text-h3);
-    font-weight: 400; /* Curve Retro has one weight; bold would be faked */
-    text-decoration: none;
-  }
-
-  .site-title:hover {
-    text-decoration: underline;
-  }
-
-  /* Keeps the footer at the bottom of the window on short pages */
+  /* The whole page sits on the dark stage curtain. Black underneath, so text
+     stays readable while the picture loads (warm white on black: 18:1) */
   body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    color: var(--colour-text-on-dark);
+    /* A see-through black layer darkens the curtain to match the mock-ups */
+    background:
+      linear-gradient(var(--curtain-shade), var(--curtain-shade)),
+      var(--curtain) center top / 100rem auto repeat,
+      var(--colour-black);
   }
 
-  /* Pages give their last block flex: 1, so its colour reaches the footer */
   main {
     display: flex;
     flex-direction: column;
@@ -132,11 +139,171 @@ const year = new Date().getFullYear();
     outline: none;
   }
 
-  .site-footer {
-    padding-block: var(--space-xl);
+  /* ---------- Stars (decoration) ---------- */
+  .star {
+    position: absolute;
+  }
+  .star--pink {
+    color: var(--colour-pink);
+  }
+  .star--mint {
+    color: var(--colour-mint);
+  }
+  .star--butter {
+    color: var(--colour-butter);
   }
 
-  .site-footer p {
+  /* ---------- Header ---------- */
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-s) var(--space-xl);
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding: var(--space-l) var(--page-gutter) var(--space-m);
+  }
+
+  /* Home page: the menu floats over the top of the hero picture */
+  .site-header--home {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 3;
+  }
+
+  .site-header--home .site-header__inner {
+    justify-content: flex-end;
+  }
+
+  .site-header__brand {
+    position: relative;
+    padding-inline-start: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .site-header__star-1 {
+    width: 2.75rem;
+    left: -1.25rem;
+    top: -1rem;
+  }
+
+  .site-header__star-2 {
+    width: 4rem;
+    left: -1.5rem;
+    top: 3.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .site-header__inner {
+      justify-content: space-between;
+    }
+  }
+
+  /* Narrower screens: the menu sits under the logo, so the lower star moves beside the logo */
+  @media (max-width: 63.99rem) {
+    .site-header__star-2 {
+      width: 2.75rem;
+      top: 1.75rem;
+      left: -2.75rem;
+    }
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: center;
+    gap: var(--space-xl);
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding: clamp(4rem, 8vw, 7rem) var(--page-gutter) var(--space-3xl);
+  }
+
+  .site-footer__brand {
+    position: relative;
+    justify-self: center;
+  }
+
+  .site-footer__star-1 {
+    width: 4.5rem;
+    left: -2.5rem;
+    top: -4rem;
+  }
+
+  .site-footer__nav ul {
     margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Lobster Two links, warm white on the curtain (approved), at least 44px tall */
+  .site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target-min);
+    color: var(--colour-warm-white);
+    font-family: var(--font-display);
+    font-size: var(--text-nav);
+    text-decoration: none;
+    text-shadow: 0.06em 0.06em 0 var(--colour-black);
+  }
+
+  .site-footer__nav a:hover {
+    text-decoration: underline;
+  }
+
+  .site-footer__stars {
+    position: relative;
+    justify-self: end;
+    width: 11rem;
+    aspect-ratio: 1;
+  }
+
+  .site-footer__sparkle-1 {
+    width: 34%;
+    left: 22%;
+    top: 0;
+  }
+  .site-footer__sparkle-2 {
+    width: 10%;
+    left: 8%;
+    top: 12%;
+  }
+  .site-footer__sparkle-3 {
+    width: 10%;
+    left: 52%;
+    top: 30%;
+  }
+  .site-footer__star-2 {
+    width: 36%;
+    right: -6%;
+    top: 40%;
+  }
+  .site-footer__star-3 {
+    width: 48%;
+    left: 0;
+    top: 52%;
+  }
+
+  @media (max-width: 47.99rem) {
+    .site-footer__inner {
+      text-align: center;
+    }
+    .site-footer__stars {
+      display: none;
+    }
+  }
+
+  /* The copyright row: warm white on black (18:1). Stays 18px, the smallest text allowed. */
+  .site-footer__base {
+    background-color: var(--colour-black);
+  }
+
+  .site-footer__base p {
+    max-width: var(--page-max-width);
+    margin: 0 auto;
+    padding: var(--space-l) var(--page-gutter);
   }
 </style>

@@ -1,24 +1,94 @@
 ---
 /*
-  Connect page (Rehearsals): directory listings for the "connect" section.
-  Shows every published listing whose category is in this section,
-  grouped by category. Listings and categories are edited in Pages CMS.
-  The introduction is Erin's draft wording ("Connection"), spelling fixed.
+  Connect page (Rehearsals): ways to get in touch, from the V2 mock-up.
+  The email address and Instagram link come from src/data/site.json
+  (editable in Pages CMS under "Site settings").
 */
-import SectionLayout from '../layouts/SectionLayout.astro';
-import DirectoryList from '../components/DirectoryList.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import Starburst from '../components/Starburst.astro';
+import { navItem } from '../navigation';
+import site from '../data/site.json';
+
+const { colour, illustration } = navItem('/connect/');
 ---
 
-<SectionLayout href="/connect/">
-  <p><strong>Connection is key!</strong></p>
-  <p>
-    It is difficult to express hard emotions of pain and suffering to those we love. It is difficult
-    to see the pain in their eyes, and feel like we are the reason for causing it.
-  </p>
-  <p>
-    But it is so important to talk and share the load. More hands make lighter loads. We highly
-    recommend speaking with professionals throughout your journey.
-  </p>
-  <p>Find local community groups below, join our conversations or start your own.</p>
-  <DirectoryList section="connect" />
-</SectionLayout>
+<PageLayout
+  title="Connect"
+  description="Email the It’s Cancer troupe or follow us on Instagram."
+  banner={{ eyebrow: 'Contact', title: 'Connect with us', colour, illustration, side: 'left' }}
+>
+  <Starburst shape="atomic" class="connect__star" />
+  <ul class="connect">
+    <li class="connect__card box-card" style={`--card-colour: var(--colour-${colour});`}>
+      <h2>Email us</h2>
+      <a class="pill-button" href={`mailto:${site.email}`}>
+        Send email <span aria-hidden="true">→</span>
+      </a>
+      <p class="connect__detail">{site.email}</p>
+    </li>
+    <li class="connect__card box-card" style={`--card-colour: var(--colour-${colour});`}>
+      <h2>Follow us</h2>
+      {
+        site.instagram ? (
+          <a class="pill-button" href={site.instagram}>
+            Instagram
+            <svg class="connect__external-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">
+              <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+            </svg>
+            <span class="visually-hidden">(external site)</span>
+          </a>
+        ) : (
+          <p class="connect__detail">[PLACEHOLDER: Instagram link]</p>
+        )
+      }
+    </li>
+  </ul>
+</PageLayout>
+
+<style>
+  .connect {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: clamp(1.5rem, 6vw, 8rem);
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .connect__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+    max-width: none;
+    padding: var(--space-2xl) var(--space-l);
+    text-align: center;
+    box-shadow: var(--shadow-m);
+  }
+
+  .connect__card h2 {
+    margin: 0;
+    font-size: var(--text-display-s);
+    font-weight: 700;
+  }
+
+  .connect__detail {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .connect__external-icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+    margin-inline-start: var(--space-2xs);
+  }
+
+  .connect__star {
+    position: absolute;
+    top: -3rem;
+    right: 0;
+    width: 4.5rem;
+    color: var(--colour-mustard);
+  }
+</style>

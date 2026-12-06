@@ -2,16 +2,15 @@
 #
 # The same rules are in src/content.config.ts, which the build checks.
 # Keep the two files in sync (AGENTS.md, section 7).
-# Region options are fixed. Ask Abby before changing them.
 #
 # Kept deliberately simple, so switching to another git-based CMS
 # (e.g. Sveltia CMS) stays easy if Pages CMS ever disappears.
 
 media:
-  - name: logos
-    label: Logos
-    input: src/assets/logos
-    output: /src/assets/logos
+  - name: blog
+    label: Blog pictures
+    input: src/assets/blog
+    output: /src/assets/blog
     rename: safe
 
 content:
@@ -42,7 +41,7 @@ content:
         type: select
         required: true
         options:
-          values: [products, people, connect]
+          values: [products, people]
 
       - name: description
         label: Description (optional)
@@ -103,20 +102,6 @@ content:
           value: "{path}"
           label: "{fields.name}"
 
-      - name: region
-        label: Region
-        description: Illawarra, NSW, national (Australia-wide) or online.
-        type: select
-        required: true
-        options:
-          values: [Illawarra, NSW, national, online]
-
-      - name: free
-        label: Free
-        description: Tick if this is free. It shows as "Free" on the site. Leave unticked if it costs money or you're not sure.
-        type: boolean
-        default: false
-
       - name: phone
         label: Phone (optional)
         description: e.g. 02 4200 0000 or 1800 000 000
@@ -132,17 +117,6 @@ content:
           regex: "^([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?$"
           message: "That doesn't look like an email address."
 
-      - name: logo
-        label: Logo (optional)
-        type: image
-        options:
-          media: logos
-
-      - name: logoAlt
-        label: Logo description
-        description: Needed if you add a logo. Usually just the organisation's name.
-        type: string
-
       - name: published
         label: Published
         description: Untick to hide this listing from the site without deleting it.
@@ -156,3 +130,104 @@ content:
         required: true
         options:
           format: yyyy-MM-dd
+
+  # ---------- Blog posts ----------
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: "{title}.md"
+    view:
+      fields: [title, date, published]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+
+      - name: date
+        label: Date
+        description: Newest posts show first on the blog page.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: summary
+        label: Summary
+        description: One or two sentences shown on the blog page. 40 words or fewer.
+        type: text
+        required: true
+
+      - name: image
+        label: Picture (optional)
+        description: Without a picture, a yellow "image needed" box shows instead.
+        type: image
+        options:
+          media: blog
+
+      - name: imageAlt
+        label: Picture description
+        description: Needed if you add a picture. Say what it shows, in a short sentence.
+        type: string
+
+      - name: published
+        label: Published
+        description: Untick to hide this post without deleting it.
+        type: boolean
+        default: true
+
+      - name: body
+        label: Post
+        type: rich-text
+        required: true
+
+  # ---------- Site settings ----------
+  - name: site
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - name: organisation
+        label: Organisation name
+        description: Shown in the copyright line at the bottom of every page.
+        type: string
+        required: true
+
+      - name: email
+        label: Contact email
+        description: Used by the "Send email" button on the Connect page.
+        type: string
+        required: true
+
+      - name: instagram
+        label: Instagram web address
+        description: The full address, starting with https://. Until it is filled in, the Connect page shows a placeholder.
+        type: string
+
+  # ---------- Page text ----------
+  - name: pages
+    label: Page text
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    view:
+      fields: [title]
+      primary: title
+    fields:
+      - name: title
+        label: Which text this is
+        description: Only a label for you. It doesn't show on the site.
+        type: string
+        required: true
+
+      - name: body
+        label: Text
+        type: rich-text

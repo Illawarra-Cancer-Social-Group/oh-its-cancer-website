@@ -1,0 +1,12 @@
+// Cloudflare settings (AGENTS.md, section 11). The repo is the source of truth.
+// Build command (set in the Workers Builds dashboard): npm ci && npm run build
+// Deploy command: npx wrangler deploy
+// Node version: Workers Builds reads .nvmrc. If it doesn't, set NODE_VERSION to the same value.
+{
+  "name": "oh-its-cancer-website",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

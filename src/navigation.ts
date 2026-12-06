@@ -3,8 +3,9 @@
 
   The menu and the page headings both read from this list, so the plain
   labels and theatre names always match (AGENTS.md, sections 5 and 8).
-  The menu shows plain labels only (as in the mock-up). Page headings show
-  the plain label large and the theatre name small underneath.
+  The menu shows plain labels only (as in the V2 mock-ups). The home page
+  cards show the plain label large and the theatre name small underneath.
+  There's no "Home" item: the "It's Cancer!" logo links home.
 
   To add a page to the menu, add it here and create the page in src/pages/.
 */
@@ -13,6 +14,7 @@ import speakerBox from './assets/illustrations/speaker-box.png';
 import monsterHand from './assets/illustrations/monster-hand.png';
 import masks from './assets/illustrations/masks.png';
 import notepad from './assets/illustrations/notepad.png';
+import redCadillac from './assets/illustrations/red-cadillac.png';
 
 export interface NavItem {
   /** Plain label, shown large, e.g. "Products" */
@@ -31,11 +33,11 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Home', href: '/' },
   { label: 'About us', theatreName: 'The Program', href: '/about/', colour: 'mint', illustration: speakerBox },
   { label: 'Products', theatreName: 'Costuming', href: '/products/', colour: 'butter', illustration: monsterHand },
   { label: 'People', theatreName: 'Props', href: '/people/', colour: 'pink', illustration: masks },
   { label: 'Connect', theatreName: 'Rehearsals', href: '/connect/', colour: 'green', illustration: notepad },
+  { label: 'Blog', href: '/blog/', colour: 'pink', illustration: redCadillac },
 ];
 
 /** Finds a menu item by its web address, e.g. navItem('/products/') */

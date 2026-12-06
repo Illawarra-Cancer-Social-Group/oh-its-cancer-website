@@ -1,0 +1,140 @@
+---
+/*
+  PageLayout: the page design for every inner page (V2 mock-ups):
+  a tilted banner at the top, tucked over a framed content panel.
+
+  Usage:
+    <PageLayout title="About us" banner={{ eyebrow: 'About us', title: 'Who’s behind the curtain', colour: 'mint' }} panel="maroon">
+      ...page content...
+    </PageLayout>
+
+  Props:
+    title        (required) The browser tab title, e.g. "About us".
+    description  (optional) One sentence for search engines.
+    banner       (required) Everything PageBanner takes (title, eyebrow, intro, colour, illustration, side, width).
+    panel        (optional) Panel colour: "warm-white" (default), "butter" or "maroon".
+    narrow       (optional) true for a narrower panel, e.g. blog posts.
+    curtain      (optional) true to hang red stage curtains across the top of the panel.
+
+  Slots:
+    default  The panel's content.
+    beside   (optional) Something to show next to a half-width banner, e.g. a blog post's picture.
+*/
+import { Image } from 'astro:assets';
+import type { ComponentProps } from 'astro/types';
+import BaseLayout from './BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import stageCurtain from '../assets/illustrations/stage-curtain.png';
+
+type BannerProps = ComponentProps<typeof PageBanner>;
+
+interface Props {
+  title: string;
+  description?: string;
+  banner: BannerProps;
+  panel?: 'warm-white' | 'butter' | 'maroon';
+  narrow?: boolean;
+  curtain?: boolean;
+}
+
+const { title, description, banner, panel = 'warm-white', narrow = false, curtain = false } = Astro.props;
+const hasBeside = Astro.slots.has('beside');
+---
+
+<BaseLayout title={title} description={description}>
+  <div class:list={['page', { 'page--beside': hasBeside }]}>
+    <div class="page__top">
+      <PageBanner {...banner} />
+      {hasBeside && <div class="page__beside"><slot name="beside" /></div>}
+    </div>
+
+    <div
+      class:list={['page__panel', `page__panel--${panel}`, panel === 'maroon' ? 'surface-dark' : 'surface-light', { 'page__panel--narrow': narrow }]}
+    >
+      {curtain && <Image class="page__curtain" src={stageCurtain} alt="" widths={[800, 1600]} sizes="100vw" />}
+      <div class="page__content">
+        <slot />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding: var(--space-m) var(--page-gutter) 0;
+  }
+
+  .page__top {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* The panel slides up under the bottom of the banner */
+  .page__panel {
+    --tuck: clamp(2rem, 5vw, 4.5rem);
+    position: relative;
+    margin: calc(var(--tuck) * -1) auto 0;
+    padding: calc(var(--tuck) + var(--space-2xl)) clamp(1.25rem, 5vw, 5rem) var(--space-3xl);
+    border: var(--border-m) solid var(--colour-black);
+    box-shadow: var(--shadow-m);
+    width: calc(100% - clamp(0rem, 2vw, 1.5rem));
+  }
+
+  .page__panel--narrow {
+    max-width: 50rem;
+  }
+
+  /* Approved pairs: black on warm white / butter, warm white on maroon */
+  .page__panel--warm-white {
+    background-color: var(--colour-warm-white);
+  }
+  .page__panel--butter {
+    background-color: var(--colour-butter);
+  }
+  .page__panel--maroon {
+    background-color: var(--colour-maroon);
+    color: var(--colour-text-on-dark);
+  }
+
+  .page__content {
+    position: relative;
+  }
+
+  /* Red stage curtains across the top of the panel (decoration) */
+  .page__curtain {
+    position: absolute;
+    top: calc(var(--tuck) * 0.6);
+    left: 0;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .page__panel:has(.page__curtain) {
+    /* The curtain picture is about 31% as tall as it is wide */
+    padding-block-start: calc(var(--tuck) * 0.6 + 30%);
+  }
+
+  /* Blog posts: half-width banner with the picture beside it */
+  @media (min-width: 56rem) {
+    .page--beside .page__top {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+    }
+
+    .page--beside .page__beside {
+      margin-inline-start: -3rem;
+      margin-block-start: 3rem;
+    }
+  }
+
+  .page__beside {
+    position: relative;
+    z-index: 3;
+    margin-block-start: var(--space-l);
+  }
+</style>

@@ -21,6 +21,7 @@
   --colour-warm-white: #f8f4ed; /* Light background, text on dark. Use instead of pure white */
   --colour-black: #0a0505; /* Default body text */
   --colour-night: #0d1b4a; /* Hero sky, header, dark sections */
+  --colour-placeholder: #ffff00; /* Marks a missing image only. Never use in the finished design */
 
   /* ---------- Roles: what each colour is used for ---------- */
   --colour-text: var(--colour-black);
@@ -37,13 +38,10 @@
   /* ---------- Fonts ---------- */
   /* The font files and their licences are set up in fonts.css. The names
      after the first are fallbacks, used until the font loads. */
-  /* Display / marquee: large headings only.
-     Curve Retro is the chosen font, but only a personal-use copy exists, so it
-     isn't in this repo: it only shows on a computer that has it installed.
-     Everyone else sees Fraunces. Once Curve Retro is bought with a web licence,
-     add its .woff2 to public/fonts/ and an @font-face rule in fonts.css. */
-  --font-display: 'Curve Retro', 'Fraunces', Georgia, 'Times New Roman', serif;
-  /* Script: large headings and decorative words only. Never body text, links, buttons, labels or navigation. */
+  /* Display: big headings and the menu (V2 mock-ups).
+     Only Lobster Two regular is loaded: never set font-weight: bold on it (it would be faked). */
+  --font-display: 'Lobster Two', 'Brush Script MT', cursive;
+  /* Script: short decorative words only ("Chookas!", "Synopsis"), 32px or larger. Never body text, links, buttons or labels. */
   --font-script: 'Yellowtail', 'Brush Script MT', cursive;
   /* Body: everything else. Made for low vision readers (I, l and 1 are easy to tell apart). */
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -78,4 +76,29 @@
   /* ---------- Interaction ---------- */
   --tap-target-min: 44px; /* Smallest size for anything you can tap or click */
   --radius: 0.5rem;
+  --radius-l: 1.25rem; /* Big panels and signs */
+
+  /* ---------- Borders ---------- */
+  /* Thicker on bigger things, so borders stay in proportion across the site */
+  --border-xs: 2px; /* Form fields */
+  --border-s: 4px; /* Small boxes: listing cards, the filter bar */
+  --border-m: 6px; /* Cards and banners */
+  --border-l: clamp(0.5rem, 0.3rem + 0.6vw, 0.75rem); /* Page panels */
+  --border-xl: 0.9rem; /* Marquee signs */
+  --bulb: 0.4rem; /* Size of the light bulbs drawn on marquee borders */
+
+  /* ---------- V2 look: hard shadows, tilts and the banner frame ---------- */
+  /* The solid black "printed" shadow under cards, photos and banners */
+  --shadow-s: 0.35rem 0.35rem 0 var(--colour-black); /* Cards and buttons */
+  --shadow-m: 0.6rem 0.6rem 0 var(--colour-black); /* Panels and photos */
+  --banner-frame: var(--colour-warm-white); /* The cream outline around page banners */
+  --photo-frame: var(--colour-butter); /* The thick frame around tilted photos */
+  --curtain-shade: color-mix(in srgb, var(--colour-black) 50%, transparent); /* Darkens the curtain background */
+  --tilt-s: 1.5deg; /* Small tilt for cards */
+  --tilt-m: 4deg; /* Bigger tilt for photos */
+
+  /* Big Lobster Two headings, from the mock-ups */
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 6rem); /* Page banner titles */
+  --text-display-s: clamp(2.25rem, 1.6rem + 2.5vw, 3.5rem); /* Section headings, logo */
+  --text-nav: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); /* Menu links */
 }

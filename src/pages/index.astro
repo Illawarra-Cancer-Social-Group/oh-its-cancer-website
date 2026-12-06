@@ -1,7 +1,8 @@
 ---
 /*
-  Home page, from the "Now Showing" mock-up: the drive-in hero, the
-  Chookas! banner, cards for each section, then the Synopsis.
+  Home page (V2 mock-up): the drive-in hero with the marquee sign, the
+  "Chookas!" welcome banner, cards for each section, then the Synopsis.
+  Each part is a section in src/sections/, so it can be reused or moved.
 */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../sections/Hero.astro';
@@ -10,19 +11,23 @@ import SectionCards from '../sections/SectionCards.astro';
 import Synopsis from '../sections/Synopsis.astro';
 ---
 
-<BaseLayout title="Home">
+<BaseLayout
+  title="Home"
+  description="A backstage pass for anyone living through and after a cancer diagnosis: support, products, people and stories."
+  home
+>
   <Hero />
-  <div class="home-sections surface-dark">
+  <div class="home-band">
     <ChookasBanner />
     <SectionCards />
-    <Synopsis />
   </div>
+  <Synopsis />
 </BaseLayout>
 
 <style>
-  /* Maroon background below the hero, as in the mock-up */
-  .home-sections {
-    flex: 1;
-    background-color: var(--colour-maroon);
+  /* The black band behind the welcome banner and cards (warm white on black: 18:1) */
+  .home-band {
+    background-color: var(--colour-black);
+    overflow-x: clip; /* no sideways scrolling on small phones */
   }
 </style>

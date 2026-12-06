@@ -3,29 +3,18 @@
 
   The build checks every file against these rules. If something is
   wrong (a missing field, a bad web address, a category that doesn't
-  exist), the build stops with a plain-English message and Netlify keeps
+  exist), the build stops with a plain-English message and Cloudflare keeps
   the last working version live.
 
   The same rules are in .pages.yml, so Pages CMS guides Erin while she
   types. Keep the two files in sync (AGENTS.md, section 7).
-
-  Region options are fixed. Ask Abby before changing them.
 */
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // ---------- Fixed options ----------
-export const SECTIONS = ['products', 'people', 'connect'] as const;
-export const REGIONS = ['Illawarra', 'NSW', 'national', 'online'] as const;
-
-// How each region reads on the site (listing cards and the region filter)
-export const REGION_LABELS: Record<(typeof REGIONS)[number], string> = {
-  Illawarra: 'Illawarra',
-  NSW: 'NSW',
-  national: 'Australia-wide',
-  online: 'Online',
-};
+export const SECTIONS = ['products', 'people'] as const;
 
 // ---------- Helpers ----------
 
@@ -54,11 +43,11 @@ const toId = (path: string) =>
 const toCategoryId = (value: unknown) => (typeof value === 'string' ? toId(value) : value);
 
 /**
- * Pages CMS saves uploaded logos as "/src/assets/logos/name.png".
- * Astro needs the path relative to the listing file, so this turns it into
- * "../../assets/logos/name.png" (listings live in src/content/listings/).
+ * Pages CMS saves uploaded pictures as "/src/assets/blog/name.jpg".
+ * Astro needs the path relative to the post file, so this turns it into
+ * "../../assets/blog/name.jpg" (posts live in src/content/blog/).
  */
-const toLogoPath = (value: unknown) =>
+const toImagePath = (value: unknown) =>
   typeof value === 'string' && value.startsWith('/src/assets/')
     ? '../../' + value.slice('/src/'.length)
     : value;
@@ -105,79 +94,97 @@ const categories = defineCollection({
 // ---------- Listings ----------
 const listings = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/listings' }),
+  schema: z.object({
+    name: z
+      .string({ error: 'Every listing needs a name.' })
+      .trim()
+      .min(1, { error: 'Every listing needs a name.' }),
+
+    summary: z
+      .string({ error: 'Every listing needs a summary.' })
+      .trim()
+      .min(1, { error: 'Every listing needs a summary.' })
+      .refine((text) => wordCount(text) <= 40, {
+        error: 'Keep the summary to 40 words or fewer.',
+      }),
+
+    url: z
+      .string({ error: 'Every listing needs a web address.' })
+      .trim()
+      .startsWith('https://', { error: 'The web address must start with https://' })
+      .refine((value) => URL.canParse(value), {
+        error: 'The web address isn’t valid. Check it for typos or spaces.',
+      }),
+
+    category: z.preprocess(
+      toCategoryId,
+      z
+        .string({ error: 'Every listing needs a category.' })
+        .refine((id) => categoryIds.has(id), {
+          error: 'This category doesn’t exist. Pick one from the list, or add the category first.',
+        })
+        .pipe(reference('categories')),
+    ),
+
+    phone: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .trim()
+        .regex(/^[0-9+()\s-]{6,20}$/, {
+          error: 'The phone number can only contain numbers, spaces, +, ( ) and -.',
+        })
+        .optional(),
+    ),
+
+    email: z.preprocess(
+      emptyToUndefined,
+      z.email({ error: 'The email address isn’t valid.' }).optional(),
+    ),
+
+    published: z.boolean({ error: 'Published must be ticked or unticked.' }),
+
+    lastChecked: z.coerce.date({
+      error: 'Add the date the details were last checked.',
+    }),
+  }),
+});
+
+// ---------- Blog posts ----------
+// One Markdown file per post in src/content/blog/. The text under the
+// settings at the top is the post itself.
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: ({ image }) =>
     z
       .object({
-        name: z
-          .string({ error: 'Every listing needs a name.' })
+        title: z
+          .string({ error: 'Every post needs a title.' })
           .trim()
-          .min(1, { error: 'Every listing needs a name.' }),
-
+          .min(1, { error: 'Every post needs a title.' }),
+        date: z.coerce.date({ error: 'Add the date the post goes up.' }),
         summary: z
-          .string({ error: 'Every listing needs a summary.' })
+          .string({ error: 'Every post needs a short summary for the blog page.' })
           .trim()
-          .min(1, { error: 'Every listing needs a summary.' })
-          .refine((text) => wordCount(text) <= 40, {
-            error: 'Keep the summary to 40 words or fewer.',
-          }),
-
-        url: z
-          .string({ error: 'Every listing needs a web address.' })
-          .trim()
-          .startsWith('https://', { error: 'The web address must start with https://' })
-          .refine((value) => URL.canParse(value), {
-            error: 'The web address isn’t valid. Check it for typos or spaces.',
-          }),
-
-        category: z.preprocess(
-          toCategoryId,
-          z
-            .string({ error: 'Every listing needs a category.' })
-            .refine((id) => categoryIds.has(id), {
-              error: 'This category doesn’t exist. Pick one from the list, or add the category first.',
-            })
-            .pipe(reference('categories')),
-        ),
-
-        region: z.enum(REGIONS, {
-          error: `Region must be one of: ${REGIONS.join(', ')}.`,
-        }),
-
-        // Ticked = free, shown as "Free" on the site. Unticked or left out
-        // = not marked as free (paid, or we don't know).
-        free: z.boolean({ error: 'Free must be ticked or unticked.' }).default(false),
-
-        phone: z.preprocess(
-          emptyToUndefined,
-          z
-            .string()
-            .trim()
-            .regex(/^[0-9+()\s-]{6,20}$/, {
-              error: 'The phone number can only contain numbers, spaces, +, ( ) and -.',
-            })
-            .optional(),
-        ),
-
-        email: z.preprocess(
-          emptyToUndefined,
-          z.email({ error: 'The email address isn’t valid.' }).optional(),
-        ),
-
-        logo: z.preprocess(emptyToUndefined, z.preprocess(toLogoPath, image()).optional()),
-
-        logoAlt: z.preprocess(emptyToUndefined, z.string().trim().optional()),
-
+          .min(1, { error: 'Every post needs a short summary for the blog page.' })
+          .refine((text) => wordCount(text) <= 40, { error: 'Keep the summary to 40 words or fewer.' }),
+        image: z.preprocess(emptyToUndefined, z.preprocess(toImagePath, image()).optional()),
+        imageAlt: z.preprocess(emptyToUndefined, z.string().trim().optional()),
         published: z.boolean({ error: 'Published must be ticked or unticked.' }),
-
-        lastChecked: z.coerce.date({
-          error: 'Add the date the details were last checked.',
-        }),
       })
-      // A logo needs a text description for people who can't see it
-      .refine((listing) => !listing.logo || !!listing.logoAlt, {
-        error: 'This listing has a logo, so it needs logo alt text (usually the organisation’s name).',
-        path: ['logoAlt'],
+      // A picture needs a description for people who can't see it
+      .refine((post) => !post.image || !!post.imageAlt, {
+        error: 'This post has a picture, so it needs picture alt text.',
+        path: ['imageAlt'],
       }),
 });
 
-export const collections = { categories, listings };
+// ---------- Page text ----------
+// Longer passages of page text Erin can edit in Pages CMS,
+// e.g. src/content/pages/about.md (the About us story).
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({ title: z.string().trim().min(1) }),
+});
+
+export const collections = { categories, listings, blog, pages };

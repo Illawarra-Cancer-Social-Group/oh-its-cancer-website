@@ -1,0 +1,109 @@
+---
+/*
+  BlogCard: one post on the blog page (V2 mock-up): picture on the left,
+  then title, summary and a "Read now" button.
+
+  The whole card is one link to the post, named by the post title
+  (AGENTS.md, section 5). "Read now" is only a visual cue inside it.
+  A post without a picture shows a yellow "image needed" box.
+
+  Props:
+    post  (required) A blog post from src/content/blog/.
+*/
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, summary, image } = post.data;
+---
+
+<article class="blog-card box-card">
+  <div class="blog-card__media">
+    {
+      image ? (
+        <Image src={image} alt="" widths={[300, 600]} sizes="12rem" class="blog-card__img" />
+      ) : (
+        <ImagePlaceholder label="Blog image needed" />
+      )
+    }
+  </div>
+  <div class="blog-card__body">
+    <h2 class="blog-card__title">
+      <a href={`/blog/${post.id}/`}>{title}</a>
+    </h2>
+    <p class="blog-card__summary">{summary}</p>
+    <span class="pill-button blog-card__cue" aria-hidden="true">Read now →</span>
+  </div>
+</article>
+
+<style>
+  .blog-card {
+    display: grid;
+    gap: var(--space-m) var(--space-xl);
+    padding: var(--space-m);
+    box-shadow: var(--shadow-m);
+  }
+
+  @media (min-width: 40rem) {
+    .blog-card {
+      grid-template-columns: 11rem 1fr;
+      align-items: center;
+      padding: var(--space-m) var(--space-xl) var(--space-m) var(--space-m);
+    }
+  }
+
+  .blog-card__img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .blog-card__media :global(.image-placeholder) {
+    aspect-ratio: 1;
+  }
+
+  .blog-card__title {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--text-h2);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .blog-card__title a {
+    color: var(--colour-black);
+    text-decoration: none;
+  }
+
+  /* The title's link covers the whole card: one big target */
+  .blog-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .blog-card:hover .blog-card__title a {
+    text-decoration: underline;
+  }
+
+  .blog-card:hover .blog-card__cue {
+    color: var(--colour-warm-white);
+    background-color: var(--colour-black);
+  }
+
+  .blog-card:has(a:focus-visible) {
+    outline: var(--focus-width) solid var(--colour-focus-on-light);
+    outline-offset: var(--focus-offset);
+  }
+  .blog-card__title a:focus-visible {
+    outline: none;
+  }
+
+  .blog-card__summary {
+    margin: 0 0 var(--space-m);
+  }
+</style>

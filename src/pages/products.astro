@@ -1,14 +1,56 @@
 ---
 /*
-  Products page (Costuming): directory listings for the "products" section.
-  Shows every published listing whose category is in this section,
-  grouped by category. Listings and categories are edited in Pages CMS.
+  Products page (Costuming): directory listings for the "products" section,
+  grouped by category, with search. Listings and categories are edited in Pages CMS.
+  Intro from the V2 mock-up; the note at the bottom is Erin's (LINKS.odt).
 */
-import SectionLayout from '../layouts/SectionLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
 import DirectoryList from '../components/DirectoryList.astro';
+import { navItem } from '../navigation';
+
+const { label, theatreName, colour, illustration } = navItem('/products/');
 ---
 
-<SectionLayout href="/products/">
-  <p>[PLACEHOLDER: short introduction to the Products page]</p>
-  <DirectoryList section="products" />
-</SectionLayout>
+<PageLayout
+  title={label}
+  description="Products recommended by people living with cancer: clothing, skincare, comforts and more."
+  banner={{
+    eyebrow: theatreName,
+    title: label,
+    intro: 'Like digging deep in the costume department room, products that offer help, relief or enjoyment can make our journey with cancer… better.',
+    colour,
+    illustration,
+  }}
+  curtain
+>
+  <div style={`--card-colour: var(--colour-${colour});`}>
+    <DirectoryList section="products" />
+  </div>
+
+  <aside class="directory-note" aria-labelledby="products-note">
+    <h2 id="products-note">A note from the troupe</h2>
+    <p>
+      All products listed have been recommended by an “It’s Cancer” troupe member and are not paid advertisements.
+      We focus mainly on Australian owned and made where possible. As all bodies and treatment plans are unique, please
+      do your own research before using anything listed.
+    </p>
+  </aside>
+</PageLayout>
+
+<style>
+  .directory-note {
+    max-width: 46rem;
+    margin: var(--space-3xl) auto 0;
+    padding: var(--space-l);
+    border-block-start: var(--border-s) dotted var(--colour-black);
+  }
+
+  .directory-note h2 {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--text-h4);
+  }
+
+  .directory-note p {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+/*
+  TiltedPhoto: a photo in a thick butter frame, tilted like a print pinned
+  to a wall, with a solid black shadow (V2 mock-ups).
+
+  Props:
+    src    (required) An image imported from src/assets/.
+    alt    (required) What the photo shows. Use "" if it's only decoration.
+    tilt   (optional) Degrees to turn it, e.g. 4 or -3. Default 4.
+    sizes  (optional) How wide it shows, for picking the right file size.
+    class  (optional) Extra class for placing it.
+*/
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  tilt?: number;
+  sizes?: string;
+  class?: string;
+}
+
+const { src, alt, tilt = 4, sizes = '(min-width: 64rem) 40vw, 90vw', class: className, ...rest } = Astro.props;
+---
+
+<div {...rest} class:list={['tilted-photo', className]} style={`--tilt: ${tilt}deg;`}>
+  <Image src={src} alt={alt} widths={[400, 800, 1200]} sizes={sizes} />
+</div>
+
+<style>
+  .tilted-photo {
+    padding: clamp(0.6rem, 1.5vw, 1.1rem);
+    background-color: var(--photo-frame);
+    box-shadow: var(--shadow-m);
+    transform: rotate(var(--tilt));
+  }
+
+  .tilted-photo :global(img) {
+    width: 100%;
+  }
+</style>

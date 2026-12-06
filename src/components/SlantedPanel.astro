@@ -1,0 +1,108 @@
+---
+/*
+  SlantedPanel: the tilted pastel sign shape with a cream outline and a
+  solid black shadow, used for page banners and the home page "Chookas!"
+  banner (V2 mock-ups).
+
+  The shape is drawn as an SVG behind the content, so the text itself stays
+  straight and easy to read. It stretches to fit whatever is inside, from
+  phones to wide screens.
+
+  Black text passes on every pastel (10:1 or more).
+
+  Props:
+    colour  (optional) "mint" (default), "butter", "green" or "pink".
+    class   (optional) Extra class for spacing and layout.
+    flatOnPhones (optional) true: a gentler slant on phones. The slant is a
+            percentage of the height, so a tall panel on a phone slants a lot.
+  Slot: the panel's content.
+*/
+interface Props {
+  colour?: 'mint' | 'butter' | 'green' | 'pink';
+  class?: string;
+  flatOnPhones?: boolean;
+}
+
+const { colour = 'mint', class: className, flatOnPhones = false, ...rest } = Astro.props;
+// Corners of the sign, in percent: top edge rises to the right, sides lean in at the bottom
+const points = '2,18 98,2 96,90 6,98';
+const phonePoints = '2,5 98,1 97,96 4,99';
+---
+
+<div
+  {...rest}
+  class:list={['slanted-panel', 'surface-light', { 'slanted-panel--flat-phones': flatOnPhones }, className]}
+  style={`--panel-colour: var(--colour-${colour});`}
+>
+  <svg class="slanted-panel__shape slanted-panel__shape--wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <polygon class="slanted-panel__frame" points={points}></polygon>
+    <polygon class="slanted-panel__fill" points={points}></polygon>
+  </svg>
+  {
+    flatOnPhones && (
+      <svg class="slanted-panel__shape slanted-panel__shape--phone" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <polygon class="slanted-panel__frame" points={phonePoints} />
+        <polygon class="slanted-panel__fill" points={phonePoints} />
+      </svg>
+    )
+  }
+  <div class="slanted-panel__content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .slanted-panel {
+    position: relative;
+    isolation: isolate;
+    /* Room inside the slanted edges, so nothing touches the outline */
+    padding: clamp(2.25rem, 6vw, 4.5rem) clamp(1.75rem, 8vw, 6rem) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .slanted-panel__shape {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0.35rem 0.55rem 0 var(--colour-black));
+  }
+
+  /* Wide round-cornered strokes give soft corners; the stroke stays the same
+     width however the shape stretches (vector-effect) */
+  .slanted-panel__frame,
+  .slanted-panel__fill {
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  .slanted-panel__frame {
+    fill: var(--banner-frame);
+    stroke: var(--banner-frame);
+    stroke-width: 44px;
+  }
+
+  .slanted-panel__fill {
+    fill: var(--panel-colour);
+    stroke: var(--panel-colour);
+    stroke-width: 26px;
+  }
+
+  /* Only one shape shows at a time */
+  .slanted-panel__shape--phone {
+    display: none;
+  }
+  @media (max-width: 47.99rem) {
+    .slanted-panel--flat-phones .slanted-panel__shape--wide {
+      display: none;
+    }
+    .slanted-panel--flat-phones .slanted-panel__shape--phone {
+      display: block;
+    }
+  }
+
+  .slanted-panel__content {
+    position: relative;
+  }
+</style>

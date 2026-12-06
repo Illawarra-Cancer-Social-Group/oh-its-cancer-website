@@ -1,0 +1,122 @@
+---
+/*
+  PageBanner: the big tilted sign at the top of every inner page
+  (V2 mock-ups), e.g. "About us / Who's behind the curtain".
+
+  Holds the page's one <h1>. A decorative illustration (speaker box,
+  monster hand, notepad...) can poke out of one side.
+
+  Props:
+    title         (required) The page heading, e.g. "Who’s behind the curtain".
+    eyebrow       (optional) Small line above it, e.g. "About us".
+    intro         (optional) One or two short sentences under the heading.
+    colour        (optional) "mint", "butter", "green" or "pink". Default "mint".
+    illustration  (optional) Decoration image from src/assets/ (alt="").
+    side          (optional) Which side the illustration sits: "right" (default) or "left".
+    width         (optional) "full" (default) or "half" (blog posts, with a picture beside it).
+*/
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SlantedPanel from './SlantedPanel.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  colour?: 'mint' | 'butter' | 'green' | 'pink';
+  illustration?: ImageMetadata;
+  side?: 'left' | 'right';
+  width?: 'full' | 'half';
+}
+
+const { title, eyebrow, intro, colour = 'mint', illustration, side = 'right', width = 'full' } = Astro.props;
+// Wide pictures (like the car) get more room than tall ones (like the speaker box)
+const wideArt = illustration ? illustration.width / illustration.height > 1.6 : false;
+---
+
+<SlantedPanel
+  colour={colour}
+  class:list={['page-banner', `page-banner--${side}`, `page-banner--${width}`, { 'page-banner--art': illustration, 'page-banner--wide-art': wideArt }]}
+>
+  {
+    illustration && (
+      <Image class="page-banner__art" src={illustration} alt="" widths={[200, 400, 600]} sizes="14rem" />
+    )
+  }
+  <div class="page-banner__text">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="display-heading page-banner__title">{title}</h1>
+    {intro && <p class="page-banner__intro">{intro}</p>}
+  </div>
+</SlantedPanel>
+
+<style>
+  .page-banner {
+    z-index: 2;
+    text-align: center;
+  }
+
+  .page-banner__title {
+    font-size: var(--text-display);
+  }
+
+  .page-banner--half .page-banner__title {
+    font-size: var(--text-display-s);
+  }
+
+  .page-banner__intro {
+    max-width: 44ch;
+    margin: var(--space-m) auto 0;
+  }
+
+  /* The illustration pokes out of the banner. Phones: small, tucked in the corner. */
+  .page-banner__art {
+    position: absolute;
+    bottom: -1.5rem;
+    width: clamp(4.5rem, 14vw, 11rem);
+    height: auto;
+    pointer-events: none;
+  }
+
+  .page-banner--right .page-banner__art {
+    right: -1rem;
+  }
+
+  .page-banner--left .page-banner__art {
+    left: -1rem;
+  }
+
+  .page-banner--wide-art .page-banner__art {
+    width: clamp(9rem, 30vw, 26rem);
+    bottom: 0.5rem;
+  }
+
+  /* Keep text clear of the picture */
+  .page-banner--wide-art.page-banner--right .page-banner__text {
+    padding-inline-end: clamp(3rem, 26vw, 22rem);
+  }
+  .page-banner--art.page-banner--right:not(.page-banner--wide-art) .page-banner__text {
+    padding-inline-end: clamp(3rem, 12vw, 10rem);
+  }
+  .page-banner--art.page-banner--left .page-banner__text {
+    padding-inline-start: clamp(3rem, 12vw, 10rem);
+  }
+
+  /* Phones: the picture pokes out of the top corner, clear of the text */
+  @media (max-width: 40rem) {
+    .page-banner--art .page-banner__text {
+      padding-inline: 0 !important;
+    }
+    .page-banner__art {
+      top: -2.5rem;
+      bottom: auto;
+      width: auto;
+      max-height: 5.5rem;
+    }
+    .page-banner--wide-art .page-banner__art {
+      width: 8rem;
+      max-height: none;
+      top: -2rem;
+    }
+  }
+</style>
