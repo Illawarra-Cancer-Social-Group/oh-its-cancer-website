@@ -28,9 +28,11 @@ const { label, noun, plural, id = 'search' } = Astro.props;
 
 <div data-search>
   <div class="search" role="search" aria-labelledby={`${id}-label`} data-search-box data-noun={noun} data-plural={plural} hidden>
-    <label class="search__label" id={`${id}-label`} for={`${id}-input`}>{label}</label>
-    <input class="text-input" id={`${id}-input`} type="search" autocomplete="off" />
-    <p class="search__count" aria-live="polite" data-search-count></p>
+    <div class="search__fields">
+      <label class="search__label" id={`${id}-label`} for={`${id}-input`}>{label}</label>
+      <input class="text-input" id={`${id}-input`} type="search" autocomplete="off" />
+      <p class="search__count" aria-live="polite" data-search-count></p>
+    </div>
   </div>
 
   <div class="search__none" data-search-none hidden>
@@ -46,18 +48,43 @@ const { label, noun, plural, id = 'search' } = Astro.props;
 </script>
 
 <style>
-  /* A bold label and a wide black-bordered box, from the V2 mock-up.
-     Black text on the warm white or butter panel (16:1 or better). */
+  /* The search sits in a solid band that sticks to the top of the screen while the
+     listings scroll under it. It matches the panel colour (set by PageLayout), so
+     black text on it is the same approved pair as the panel. The band bleeds out to the
+     panel's edges so nothing shows beside it. On short screens (under 600px tall,
+     such as a phone on its side or a zoomed-in window) it doesn't stick, so it
+     never takes over the screen. The box is hidden without JavaScript. */
   .search {
+    margin: 0 calc(var(--panel-pad, 0px) * -1) var(--space-xl);
+    padding: var(--space-xs) var(--panel-pad, 0px) var(--space-xs);
+    background-color: var(--panel-bg, var(--colour-warm-white));
+  }
+
+  @media (min-height: 600px) {
+    .search {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    /* When Tab (or a link) scrolls something into view, leave room for the band so
+       the focused item is never hidden under it (WCAG 2.2, 2.4.11) */
+    :global(html:has([data-search-box]:not([hidden]))) {
+      scroll-padding-top: 9.5rem;
+    }
+  }
+
+  /* The label, box and count stay compact so the band is only about 7.5rem tall */
+  .search__fields {
     display: flex;
     flex-direction: column;
-    gap: var(--space-s);
+    gap: var(--space-2xs);
     max-width: 46rem;
-    margin: 0 auto var(--space-2xl);
+    margin: 0 auto;
   }
 
   .search__label {
-    font-size: var(--text-h3);
+    font-size: var(--text-h4);
     font-weight: 700;
   }
 
@@ -73,6 +100,8 @@ const { label, noun, plural, id = 'search' } = Astro.props;
     align-items: center;
     gap: var(--space-s);
     margin-block-end: var(--space-xl);
+    padding: var(--space-s);
+    background-color: var(--panel-bg, var(--colour-warm-white));
     text-align: center;
     font-weight: 700;
   }

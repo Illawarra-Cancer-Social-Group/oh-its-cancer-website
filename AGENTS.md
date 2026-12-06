@@ -147,7 +147,7 @@ Rules:
 - A clear, high-contrast focus outline on everything focusable. Never remove outlines without a visible replacement.
 - Everything works with a keyboard alone, in a logical order. No keyboard traps.
 - **Section cards (Home):** the whole card is one link. Its accessible name includes both labels, for example "Products: Costuming". No "Explore" text (Erin's decision, Dec 2026).
-- **Listing cards (directory pages):** the card is not a link. The listing name is the link. Phone and email, if present, are separate normal links.
+- **Listing cards (directory pages):** the card is not a link. The listing name is the link. Phone and email, if present, are separate normal links. A listing with no web address (phone only) shows its name as a plain heading, with no link and no external-site icon, and its phone number as a clear `tel:` link.
 - **Directory search:** follows the accessibility rules in "Directory search" in section 7 (visible label, results announced, works without JavaScript).
 - Link text makes sense out of context. No "click here" or "read more" on its own.
 - External links open in the same tab. Mark them with an icon plus visually hidden text "(external site)".
@@ -214,7 +214,7 @@ All colours, fonts and layout widths are defined once in `src/styles/tokens.css`
 | `--gutter` | `max(1.25rem, 28px)` on desktop, at least `1.25rem` on small screens | Space between the container and the screen edge |
 
 - Abby's mock-up artboards are **1336px** wide. That's the 1280px container plus 28px gutters each side, so the mock-ups show the layout at its full width.
-- **Full-bleed backgrounds** (hero sky, curtains, maroon and black sections, footer texture) run edge to edge at any screen width. Only their content sits inside `--width-content`.
+- **Full-bleed backgrounds** (the hero picture, the black curtain texture behind every page, maroon and black sections, footer texture) run edge to edge at any screen width. Only their content sits inside `--width-content`.
 - Don't widen the container past 1280px. Wider directory cards are harder to scan.
 - Breakpoints: 640px (one column, flat tilts, grid nav) and 960px (two columns, stacked hero and split sections).
 
@@ -303,7 +303,7 @@ Rules:
 
 ### Design system
 
-**Design source: Abby's V2 mock-ups (Dec 2026)** in Abby's Google Drive at `_Cancer Website/V2`: Home, About, Listing, Connect, Blog archive, Blog post. The People page uses the Listing layout in pink with the masks. They replace Erin's "Now Showing Mock Up 08.11" and Abby's earlier Illustrator mock-ups. There are no mobile mock-ups: responsive layouts are extrapolated from the desktop designs.
+**Design source: Abby's V2 mock-ups (Dec 2026)** in Abby's Google Drive at `_Cancer Website/V2`: Home, About, Listing, Connect, Blog archive, Blog post. The People page uses the Listing layout in pink with the masks. **The V3 mock-up (Dec 2026, `_Cancer Website/V3`) is the source for the stage background and the directory panel; V2 is the source for everything else.** They replace Erin's "Now Showing Mock Up 08.11" and Abby's earlier Illustrator mock-ups. There are no mobile mock-ups: responsive layouts are extrapolated from the desktop designs.
 
 Agreed differences from the V2 mock-ups, for accessibility:
 - Body text stays Atkinson Hyperlegible Next (not Barlow).
@@ -312,22 +312,29 @@ Agreed differences from the V2 mock-ups, for accessibility:
 Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/artifact/59d8STccwFY1PB82cpxRU1), built from the 29 Nov mock-ups. Use it only where the V2 mock-ups and this file are silent. If they disagree, this file wins, then the V2 mock-ups. Tell Abby about any disagreement so it gets fixed.
 
 **V2 building blocks** (use these for new sections and pages):
-- `PageLayout` (`src/layouts`): banner + framed panel. Pick the banner colour, panel colour (`warm-white`, `butter`, `maroon`), `narrow`, `curtain`.
+- `PageLayout` (`src/layouts`): banner + framed panel. Pick the banner colour, panel colour (`warm-white`, `butter`, `maroon`), `narrow`, `stage` (the stage rigging, see below).
 - `PageBanner` / `SlantedPanel` (`src/components`): the tilted pastel sign with a cream outline and black shadow.
 - `TiltedPhoto`: a photo in a butter frame with a tilt. `ImagePlaceholder`: yellow box marking a missing image (never ship it).
 - CSS classes in `global.css`: `.display-heading`, `.eyebrow`, `.caps-label`, `.box-card` (set `--card-colour`), `.pill-button`, `.text-input`.
 - Shadows, tilts and frame colours are tokens in `tokens.css` (`--shadow-s`, `--shadow-m`, `--tilt-*`, `--banner-frame`, `--photo-frame`).
 
 **Reusable sections** (`src/sections/`, all available to Erin in the CMS unless marked). Build them from the V2 building blocks. Existing components (`Hero`, `ChookasBanner`, `SectionCards`, `Synopsis`) become or feed these sections. If a section's file name differs from the name below, update this list to match the code.
-- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS.
+- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and a taller crop for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge. The sign and the woman sit inside `--width-content` and are placed so they never cover the explosion screen at any width. The pictures are decoration (`alt=""`), not lazy-loaded.
 - `IntroBanner` (currently `ChookasBanner`): tilted mint panel with "Chookas!" and its explanation, heading, short intro and optional illustration.
 - `SectionCards`: tilted section cards (illustration panel, plain label, theatre name). Home shows four: About, Products, People, Connect. In the CMS each card picks a page from a dropdown (reference field), plus its theatre name and illustration, so Erin can add cards for new pages.
-- `CurtainText`: black section framed by red curtains, mustard heading, small-caps subheading, centred text. Centred text here is Abby's decision. Keep paragraphs short.
 - `SplitTextImage`: heading and text beside a tilted framed image, on maroon.
 - `PageBanner`: tilted panel in the page's colour, `<h1>`, intro text and the page illustration breaking out of the frame. **Not a stackable block.** Every page except Home renders it first, from the page's own fields, so every page has exactly one `<h1>`.
-- `Directory`: choose which directory to show (Products or People), then a search box at the top, then listings grouped by category, inside a warm white panel framed by red curtains. No filter bar.
+- `Directory`: choose which directory to show (Products or People), then a search box at the top, then listings grouped by category, inside a warm white panel with the stage rigging behind it (see "Stage rigging" below). No filter bar.
 - `TextBlock`: plain content on any surface, for About, Connect, blog posts and anything Erin adds.
-- Footer: black curtain texture, site logo, footer nav, copyright bar.
+- Footer: black curtain texture (the same texture sits behind every page), site logo, footer nav, copyright bar.
+
+**Stage rigging (V3, Dec 2026):** the Products and People panels have a theatre stage behind their content: a ceiling bar with lights across the top, and trusses, a costume rack, a wig head and crates across the bottom. It's one reusable component (`StageBackdrop`, with `ceiling` and `base` pictures), switched on with the `stage` option on `PageLayout`. Every page uses the shared pictures for now; Abby will make different stage art for each page, so each page can pass its own. The black curtain texture is the full-bleed page background behind the panel. The red curtain picture is gone.
+- Computers and big tablets (960px wide or more, at least 600px tall): the stage stays still while the listing cards scroll over it. It's a sticky layer inside the panel, not a fixed background (those break on iPhones). The layer starts at the top of the panel and stops at its bottom, so the costumes and crates line up with the panel's bottom edge and it never covers the footer. The ceiling is pinned to the top at full panel width. The bottom picture is cropped from its top, so any cropping takes the tops of the trusses.
+- Phones, short screens (under 600px tall) and `prefers-reduced-motion: reduce`: the stage scrolls with the page. The ceiling sits at the top of the panel and the costumes sit at the bottom, after the last listing.
+- Both pictures are decoration: `alt=""`, inside an `aria-hidden` wrapper, lazy-loaded.
+- Text never sits straight on the stage: category headings and the note under the listings have a solid panel-coloured patch behind them, and the cards are solid.
+- The panel is always at least one screen tall, so it doesn't collapse when a search hides most listings.
+- **Sticky search band** (directory pages and the blog index): the label, search box and result count sit in a solid band, in the panel's colour, that sticks to the top of the screen while the cards pass under it. It's compact (about 8.5rem, well under a quarter of a phone screen). On screens under 600px tall (for example 1280×720 at 200% zoom) it doesn't stick. `scroll-padding-top` leaves room for the band so a focused card or link is never hidden under it (WCAG 2.2, 2.4.11). Without JavaScript the search box stays hidden, as before.
 
 Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640px.
 
@@ -347,7 +354,7 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 - Field name `surface`, a select in `.pages.yml` and an enum in `src/content.config.ts`. Each value maps to one surface class (`.oic-surface-<name>`) in the component CSS.
 - Sections with the option: `IntroBanner`, `TextBlock`, `SplitTextImage`. Each defaults to its designed colour (`IntroBanner` mint, `TextBlock` warm white, `SplitTextImage` maroon).
 - `PageBanner` takes its colour from the page's `colour` field, using the same list.
-- Sections without it: `Hero`, `SectionCards`, `CurtainText` (always black between red curtains), `Directory` (always warm white) and the footer.
+- Sections without it: `Hero`, `SectionCards`, `Directory` (always warm white) and the footer.
 - Red is not an option: mustard headings fail on it.
 - Anything inside a section that sets its own colours (buttons, cards, framed images) must still pass on every surface it can sit on. Tests render each section on each allowed surface.
 - Adding a colour to the list means checking it against the approved pairs first and adding it to this table.
@@ -385,7 +392,7 @@ Erin can add, rename and reorder categories herself. Each category belongs to on
 |---|---|---|---|
 | `name` | text | yes | |
 | `summary` | text, max 40 words | yes | The "info" field. Plain language |
-| `url` | text, must start with `https://` | yes | Website, or social page if there's no website (Erin has supplied one for every listing) |
+| `url` | text, must start with `https://` | no | Website, or social page if there's no website. Leave blank only if the service has no website. Every listing must have a `url` or a `phone`, or both: the build fails with a plain-English message naming the file if it has neither |
 | `category` | reference to a category | yes | Pages CMS reference field (dropdown with search) |
 | `phone` | text | no | Rendered as a `tel:` link |
 | `email` | text | no | |
@@ -400,7 +407,7 @@ The build must fail with a clear, plain-English message if a required field is m
 
 The two directory pages (Products, People) show every published listing, grouped under category headings in category order. A simple search box sits at the top of each page. No filters. Visitors scroll or search.
 
-**Listing card:** category tag (Atkinson small caps on a warm white chip), then the name as the heading and link with the external-site icon, then summary, then phone and email if present. The card itself is not a link (see section 5).
+**Listing card:** category tag (Atkinson small caps on a warm white chip), then the name as the heading and link with the external-site icon, then summary, then phone and email if present. The card itself is not a link (see section 5). If there is no `url`, the name is a plain heading (no link, no icon) and the phone number is a large, clear `tel:` link (digits only in the link). Search still finds these listings.
 
 ### Directory search
 
@@ -444,7 +451,7 @@ Decided Dec 2026: Erin builds pages herself in the CMS by stacking the existing 
 | `intro` | text, max 60 words | no | Banner intro text |
 | `illustration` | image | no | Banner illustration. Saves to `src/assets/` |
 | `illustrationAlt` | text | yes if `illustration` is set | Usually `""` (decorative) |
-| `sections` | Pages CMS block field, list | no | The stackable sections: `IntroBanner`, `TextBlock`, `SplitTextImage`, `CurtainText`, `SectionCards`, `Directory` |
+| `sections` | Pages CMS block field, list | no | The stackable sections: `IntroBanner`, `TextBlock`, `SplitTextImage`, `SectionCards`, `Directory` |
 | `published` | true/false | yes | Unpublished pages never build. Lets Erin draft a page before it goes live |
 
 - **Home** is a page entry too (slug `index`). Its hero is fixed and not editable; everything after the hero comes from its `sections`. Home has no `PageBanner`.
@@ -503,7 +510,7 @@ Mostly text articles with some images.
 
 | Plain label | Theatre name | Contents |
 |---|---|---|
-| Home | | Hero, IntroBanner ("Chookas!"), four section cards (About, Products, People, Connect), The Program, Who's behind the curtain |
+| Home | | Hero, IntroBanner ("Chookas!"), section cards (About, Products, People, Connect), Synopsis |
 | About | The Program | Page built from sections (SplitTextImage, TextBlock). Copy to come from Erin |
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
@@ -529,6 +536,7 @@ If donations are added later:
   - DRAFT WORDING.odt has state-by-state community group headings (NSW, NT, QLD, TAS, VIC, WA, no links yet) that were meant for Connect. Now that Connect is a contact page, where do they go?
   - About page copy and illustration.
   - Blog theatre name, colour and illustration.
+  - Erin to confirm the Australia Counselling number (1300 855 148) and supply one-line summaries for the five phone lines (Lifeline, Beyond Blue, Griefline, MensLine Australia, Australia Counselling). They currently show "[PLACEHOLDER: one-line description from Erin]".
   - Typos to confirm with Erin, not silently fix in names: "Widly Ready", "@hesimplegiftofabag", "Our Mob and Cancer (" (unclosed bracket).
 
 ### Content notes

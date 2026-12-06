@@ -84,9 +84,8 @@ content:
 
       - name: url
         label: Web address
-        description: Must start with https://
+        description: "Leave blank only if the service has no website. A phone number is then required. Must start with https://"
         type: string
-        required: true
         pattern:
           regex: "^https://\\S+$"
           message: "The web address must start with https:// and have no spaces."

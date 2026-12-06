@@ -1,47 +1,57 @@
 ---
 /*
-  Hero: the top of the home page (V2 mock-up). A drive-in at dusk under a
-  starry sky, the "Oh Sh!t It's Cancer! Now what?" marquee sign on the left
+  Hero: the top of the home page (V3 design). A drive-in at dusk under a
+  starry sky, the "Oh Shit! It's Cancer! Now what?" marquee sign on the left
   and the shocked woman on the right.
+
+  The background is one finished picture (stars, trees, cars and the movie
+  screen with the explosion). There are two versions: a wide one for
+  computers and tablets and a taller crop for phones, where the explosion
+  screen sits further left so it stays in view. The browser picks one using
+  the same width (48rem) where the hero switches to its phone layout.
 
   The marquee sign is the site's logo artwork, so it's the page's <h1> as
   an image with the full title as its alt text (WCAG allows logos as images
-  of text). The drive-in, movie screen, stars and woman are decoration (alt="").
+  of text). The background and the woman are decoration (alt="").
 
-  Phones (Home_hero-mob mock-up): the woman sits in front of the bottom
-  right corner of the sign, clear of the words, and the Chookas banner
-  below overlaps the sign's posts.
+  Phones: the woman sits in front of the bottom right corner of the sign,
+  clear of the words, and the Chookas banner below overlaps the sign's posts.
 
   Props: none.
 */
-import { Image } from 'astro:assets';
-import Starburst from '../components/Starburst.astro';
-import driveIn from '../assets/home/drive-in-night.jpg';
+import { Image, getImage } from 'astro:assets';
 import sign from '../assets/home/marquee-sign.png';
 import woman from '../assets/home/hero-woman.svg';
-import screen from '../assets/home/movie-screen.png';
+import desktopBg from '../assets/home/hero-bg-desktop.jpg';
+import mobileBg from '../assets/home/hero-bg-mobile.jpg';
+
+// Make each background in a few widths (never wider than 2560) as WebP.
+const makeSet = async (src: ImageMetadata, widths: number[]) => {
+  const images = await Promise.all(widths.map((width) => getImage({ src, width, format: 'webp', quality: 75 })));
+  return { srcset: images.map((i) => `${i.src} ${i.attributes.width}w`).join(', '), fallback: images[images.length - 1] };
+};
+const desktop = await makeSet(desktopBg, [1280, 1920, 2560]);
+const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <Image
-    class="hero__background"
-    src={driveIn}
-    alt=""
-    widths={[800, 1400, 2400]}
-    sizes="100vw"
-    loading="eager"
-    fetchpriority="high"
-  />
+  <picture>
+    <source media="(min-width: 48rem)" srcset={desktop.srcset} sizes="100vw" width="2560" height="1707" />
+    <img
+      class="hero__background"
+      src={mobile.fallback.src}
+      srcset={mobile.srcset}
+      sizes="100vw"
+      width="1600"
+      height="1032"
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+    />
+  </picture>
 
-  <div class="hero__sky" aria-hidden="true">
-    <Starburst shape="atomic" class="hero__star hero__star--pink" />
-    <Starburst shape="atomic" class="hero__star hero__star--mint" />
-    <Starburst shape="atomic" class="hero__star hero__star--white-1" />
-    <Starburst shape="atomic" class="hero__star hero__star--white-2" />
-  </div>
-
-  <Image class="hero__screen" src={screen} alt="" widths={[200, 400, 750]} sizes="(min-width: 48rem) 13vw, 28vw" />
-
+  <!-- Sign and woman sit inside the page's content width; the picture behind runs edge to edge -->
+  <div class="hero__inner">
   <h1 class="hero__title" id="hero-title">
     <Image
       class="hero__sign"
@@ -54,80 +64,62 @@ import screen from '../assets/home/movie-screen.png';
   </h1>
 
   <img class="hero__woman" src={woman.src} width={woman.width} height={woman.height} alt="" />
+  </div>
 </section>
 
 <style>
   .hero {
     /* Space at the top for the menu, which floats over the hero (two rows on phones) */
     --menu-space: 7.5rem;
+    /* Width of the content box that holds the sign and the woman */
+    --content: min(100vw - 2 * var(--page-gutter), var(--page-max-width));
     position: relative;
     overflow: hidden;
     display: grid;
+    /* Tall enough for the menu plus the sign (80% of the width, 0.91 as tall as it is wide) */
+    min-height: max(30rem, calc(var(--menu-space) + min(73.1vw, 31rem) + 1.5rem));
     background-color: var(--colour-night);
     padding-block-start: var(--menu-space);
   }
 
-  /* The drive-in picture fills the hero; the cars stay in view at the bottom */
+  /* The <picture> wrapper takes no space of its own (it would add an extra row to the grid) */
+  .hero > picture {
+    display: contents;
+  }
+
+  /* The drive-in picture fills the hero edge to edge. On phones the crop is nudged
+     so the movie screen (the explosion) sits left of the woman and below the sign. */
   .hero__background {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center bottom;
+    object-position: 34% bottom;
   }
 
-  .hero__sky {
+  /* The content-width box that holds the sign and the woman */
+  .hero__inner {
+    /* Phones: the sign's width. The woman is sized separately (see below). */
+    --sign-width: 80%;
+    /* Fills the hero below the menu. The sign stands on the bottom edge of the hero. */
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .hero__star {
-    position: absolute;
-  }
-  .hero__star--pink {
-    width: clamp(2rem, 4vw, 3.5rem);
-    left: 14%;
-    top: calc(var(--menu-space) - 0.5rem);
-    color: var(--colour-pink);
-  }
-  .hero__star--mint {
-    width: clamp(3rem, 6vw, 5.5rem);
-    left: 2%;
-    top: calc(var(--menu-space) + 1.25rem);
-    color: var(--colour-mint);
-  }
-  .hero__star--white-1 {
-    width: clamp(3rem, 5vw, 4.5rem);
-    right: 4%;
-    top: calc(var(--menu-space) + 1rem);
-    color: var(--colour-warm-white);
-  }
-  .hero__star--white-2 {
-    display: none;
-    width: clamp(1.75rem, 3vw, 2.5rem);
-    left: 87%;
-    top: 22%;
-    color: var(--colour-warm-white);
-  }
-
-  /* The drive-in screen with the explosion on it, on the horizon behind the sign */
-  .hero__screen {
-    position: absolute;
-    left: 3%;
-    bottom: 22%;
-    width: 28%;
-    height: auto;
+    inset: var(--menu-space) 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
   }
 
   /* The sign: most of the width on phones, behind the woman */
   .hero__title {
     position: relative;
     z-index: 1;
-    grid-area: 1 / 1;
-    width: min(80%, 34rem);
-    margin: 0 auto;
+    width: var(--sign-width);
+    max-width: 34rem;
+    margin: 0;
     /* Nudged right of centre, as in the mock-up, so the woman covers only the corner */
     translate: -4% 0;
   }
@@ -143,7 +135,7 @@ import screen from '../assets/home/movie-screen.png';
      The Chookas banner below covers her shoulders. */
   .hero__woman {
     position: absolute;
-    z-index: 2;
+    z-index: 0; /* behind the sign, so she can never cover its lettering */
     right: -7%;
     bottom: 0;
     width: 31%;
@@ -153,49 +145,49 @@ import screen from '../assets/home/movie-screen.png';
 
   @media (min-width: 48rem) {
     .hero {
-      min-height: clamp(36rem, 62vw, 52rem);
+      /* Tall enough for the menu plus the sign, which is 74% of the content width and
+         0.91 as tall as it is wide (the sign picture is 1.094 times as wide as tall) */
+      --hero-height: max(30rem, calc(var(--content) * 0.74 / 1.094 + 5.5rem));
+      min-height: var(--hero-height);
       padding-block-start: 0;
     }
 
-    .hero__star--pink {
-      left: 8%;
-      top: 2%;
-    }
-    .hero__star--mint {
-      left: 1%;
-      top: 7%;
-    }
-    .hero__star--white-1 {
-      right: auto;
-      left: 59%;
-      top: 14%;
-    }
-    .hero__star--white-2 {
-      display: block;
+    /* The picture is made a little wider than the screen and slid sideways, so the
+       movie screen (60% across the picture) sits to the right of the sign's middle,
+       however wide the window is. The width is never less than the window, and never
+       so small that the picture is shorter than the hero. */
+    .hero__background {
+      --w: max(100%, calc(1.25 * 100% - 0.25 * var(--content)), calc(var(--hero-height) * 1.5));
+      inset: auto auto 0 calc(50% + 0.1 * var(--content) - 0.6 * var(--w));
+      width: var(--w);
+      max-width: none; /* the site's image reset would cap it at the window width */
+      height: var(--hero-height);
+      object-position: center bottom;
     }
 
+    .hero__inner {
+      --sign-width: 74%;
+      inset: 0 var(--page-gutter);
+      width: auto;
+    }
+
+    /* The sign is the star: 74% of the content width, standing on the bottom edge of
+       the hero (its posts reach the ground). The woman sits at the right, behind the
+       sign, and starts to the right of the sign's lettering so she never covers it. */
     .hero__title {
       position: absolute;
       left: 0;
-      top: clamp(4rem, 9vw, 9rem);
-      width: 54%;
+      bottom: 0;
+      width: var(--sign-width);
       max-width: none;
+      margin: 0;
       translate: none;
     }
 
     .hero__woman {
-      z-index: 1;
       right: -1%;
-      bottom: 0;
-      width: 37%;
+      width: 34%;
       max-width: none;
-    }
-
-    .hero__screen {
-      left: 53%;
-      top: 61%;
-      bottom: auto;
-      width: 12%;
     }
   }
 </style>
