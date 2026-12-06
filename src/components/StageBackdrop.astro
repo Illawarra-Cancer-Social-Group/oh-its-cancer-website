@@ -1,0 +1,85 @@
+---
+/*
+  StageBackdrop: the theatre stage rigging behind a page's content panel
+  (V3 mock-up). A ceiling bar with lights across the top and trusses, a
+  costume rack and crates across the bottom. Purely decoration.
+
+  How it behaves:
+  - Computers and big tablets (960px wide or more, at least 600px tall) and
+    no "reduce motion" setting: the stage stays still while the content
+    scrolls over it. This uses a "sticky" layer inside the panel, not a
+    fixed background (fixed backgrounds are broken on iPhones). The layer
+    starts at the top of the panel and stops at the bottom of it, so the
+    costumes and crates line up with the panel's bottom edge.
+  - Phones, short screens and "reduce motion": the stage scrolls with the
+    page. The ceiling sits at the top of the panel and the costumes at the bottom.
+
+  Put this as the FIRST thing inside the panel. The panel needs
+  position: relative and the content after it needs the "page__content"
+  styles (see PageLayout.astro), which leave room for the artwork.
+
+  Props:
+    ceiling  (required) The ceiling picture (a transparent PNG or WebP imported from src/assets).
+    base     (required) The bottom picture (same kind). Different pages can pass different art.
+*/
+import { Image } from 'astro:assets';
+
+interface Props {
+  ceiling: ImageMetadata;
+  base: ImageMetadata;
+}
+
+const { ceiling, base } = Astro.props;
+---
+
+<div class="stage" aria-hidden="true">
+  <Image class="stage__ceiling" src={ceiling} alt="" widths={[640, 1200, 1800]} sizes="(min-width: 75rem) 1200px, 100vw" loading="lazy" />
+  <Image class="stage__base" src={base} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 75rem) 1200px, 100vw" loading="lazy" />
+</div>
+
+<style>
+  /* Phones, short screens, reduced motion: the stage is just laid across the panel */
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .stage img {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    max-width: none;
+  }
+
+  .stage__ceiling {
+    /* Starts below the part of the panel the banner covers */
+    top: var(--tuck, 0px);
+    height: auto;
+  }
+
+  .stage__base {
+    bottom: 0;
+    height: auto;
+  }
+
+  /* The still stage: a layer as tall as the screen that sticks to the top while the
+     panel scrolls past. The content after it (in PageLayout) is pulled back up by
+     the same height, so the layer sits behind the content. */
+  @media (min-width: 60rem) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .stage__base {
+      height: 100%;
+      object-fit: cover;
+      /* Any cropping takes the tops of the trusses, never the costumes */
+      object-position: bottom center;
+    }
+  }
+</style>

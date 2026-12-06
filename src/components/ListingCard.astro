@@ -5,6 +5,8 @@
   Shows, in order (AGENTS.md, section 7), styled as the V2 mock-up card:
   - the category, as a small label in the corner
   - the name, as a heading and a link to the organisation's website
+    (if there's no website, the name is a plain heading and the phone
+    number is the way in)
   - the summary
   - phone (a tel: link) and email (a mailto: link), if filled in
 
@@ -34,20 +36,26 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
   <p class="listing-card__tag">{categoryName}</p>
 
   <h3 class="listing-card__name">
-    <a href={listing.url}>
-      {listing.name.trim()}
-      <svg class="listing-card__external-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">
-        <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"></path>
-      </svg>
-      <span class="visually-hidden">(external site)</span>
-    </a>
+    {
+      listing.url ? (
+        <a href={listing.url}>
+          {listing.name.trim()}
+          <svg class="listing-card__external-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">
+            <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+          </svg>
+          <span class="visually-hidden">(external site)</span>
+        </a>
+      ) : (
+        listing.name.trim()
+      )
+    }
   </h3>
 
   <p class="listing-card__summary">{listing.summary}</p>
 
   {
     (listing.phone || listing.email) && (
-      <ul class="listing-card__contact">
+      <ul class:list={['listing-card__contact', { 'listing-card__contact--main': !listing.url }]}>
         {listing.phone && (
           <li>
             Phone: <a href={telHref}>{listing.phone}</a>
@@ -126,5 +134,14 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
     align-items: center;
     min-height: var(--tap-target-min);
     color: var(--colour-black);
+  }
+
+  /* No website: the phone number is the way in, so make it big, bold and underlined */
+  .listing-card__contact--main a {
+    font-size: var(--text-h3);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.15em;
   }
 </style>
