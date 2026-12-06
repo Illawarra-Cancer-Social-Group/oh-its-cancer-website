@@ -135,11 +135,9 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
      The Chookas banner below covers her shoulders. */
   .hero__woman {
     position: absolute;
-    z-index: 2;
+    z-index: 0; /* behind the sign, so she can never cover its lettering */
     right: -7%;
     bottom: 0;
-    /* Small enough to cover only the sign's corner, never its words. (On wider screens
-       she's sized from the sign instead, see below.) */
     width: 31%;
     max-width: 14rem;
     height: auto;
@@ -147,15 +145,17 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
 
   @media (min-width: 48rem) {
     .hero {
-      --hero-height: clamp(36rem, 62vw, 52rem);
+      /* Tall enough for the menu plus the sign, which is 74% of the content width and
+         0.91 as tall as it is wide (the sign picture is 1.094 times as wide as tall) */
+      --hero-height: max(30rem, calc(var(--content) * 0.74 / 1.094 + 5.5rem));
       min-height: var(--hero-height);
       padding-block-start: 0;
     }
 
     /* The picture is made a little wider than the screen and slid sideways, so the
-       movie screen (60% across the picture) always lands in the gap between the
-       sign and the woman, however wide the window is. The width is never less than
-       the window, and never so small that the picture is shorter than the hero. */
+       movie screen (60% across the picture) sits to the right of the sign's middle,
+       however wide the window is. The width is never less than the window, and never
+       so small that the picture is shorter than the hero. */
     .hero__background {
       --w: max(100%, calc(1.25 * 100% - 0.25 * var(--content)), calc(var(--hero-height) * 1.5));
       inset: auto auto 0 calc(50% + 0.1 * var(--content) - 0.6 * var(--w));
@@ -166,29 +166,27 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
     }
 
     .hero__inner {
-      --sign-width: 54%;
+      --sign-width: 74%;
       inset: 0 var(--page-gutter);
       width: auto;
     }
 
-    /* The sign stands on the bottom edge of the hero (its posts reach the ground), and
-       the woman is sized from the sign so the sign always looks about 20% bigger than
-       she does. Both pictures are measured by height: the sign picture is 1.094 times
-       as wide as it is tall and the woman 0.761 times, so her width is the sign's
-       width x (0.761 / 1.094) / 1.2 = 0.58. */
+    /* The sign is the star: 74% of the content width, standing on the bottom edge of
+       the hero (its posts reach the ground). The woman sits at the right, behind the
+       sign, and starts to the right of the sign's lettering so she never covers it. */
     .hero__title {
       position: absolute;
       left: 0;
       bottom: 0;
       width: var(--sign-width);
+      max-width: none;
       margin: 0;
       translate: none;
     }
 
     .hero__woman {
-      z-index: 1;
       right: -1%;
-      width: calc(var(--sign-width) * 0.58);
+      width: 34%;
       max-width: none;
     }
   }
