@@ -62,8 +62,10 @@ const groups = categories
     <DirectorySearch label={searchLabel} noun="listing" plural="listings" id={`${section}-search`}>
       {groups.map(({ category, listings }) => (
         <section class="directory__group" aria-labelledby={`category-${category.id}`} data-search-group>
-          <h2 id={`category-${category.id}`}>{category.data.name}</h2>
-          {category.data.description && <p>{category.data.description}</p>}
+          <div class="directory__heading">
+            <h2 id={`category-${category.id}`}>{category.data.name}</h2>
+            {category.data.description && <p>{category.data.description}</p>}
+          </div>
           <ul class="directory__list">
             {listings.map((listing) => (
               <li data-search-item data-text={`${listing.data.name} ${listing.data.summary} ${category.data.name}`.toLowerCase()}>
@@ -82,12 +84,27 @@ const groups = categories
     margin-block-start: var(--space-3xl);
   }
 
+  /* A solid patch behind the heading, so its text never sits on the stage artwork
+     (AGENTS.md, section 5: no text over busy illustrations) */
+  .directory__heading {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto var(--space-l);
+    padding: var(--space-xs) var(--space-l);
+    text-align: center;
+    background-color: var(--panel-bg, var(--colour-warm-white));
+  }
+
+  .directory__heading p {
+    margin: 0;
+  }
+
   .directory__group h2 {
-    margin: 0 0 var(--space-l);
+    margin: 0;
     font-family: var(--font-display);
     font-weight: 400;
     font-size: var(--text-display-s);
-    text-align: center;
   }
 
   .directory__list {
