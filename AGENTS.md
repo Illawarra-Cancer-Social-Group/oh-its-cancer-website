@@ -363,11 +363,11 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 
 | Plain label | Theatre name | Page type | Illustration | Colour |
 |---|---|---|---|---|
-| About | The Program | Content | TBC | Mint |
+| About | The Program | Content | Speaker box | Mint |
 | Products | Costuming | Directory | Monster hand | Butter |
 | People | Props | Directory | Masks | Pink |
 | Connect | Rehearsals | Contact | Notepad | Green |
-| Blog | TBC | Blog index and posts | TBC | TBC (from the approved palette) |
+| Blog | None (decided Dec 2026) | Blog index and posts | Red Cadillac | Pink |
 
 ---
 
@@ -511,11 +511,11 @@ Mostly text articles with some images.
 | Plain label | Theatre name | Contents |
 |---|---|---|
 | Home | | Hero, IntroBanner ("Chookas!"), section cards (About, Products, People, Connect), Synopsis |
-| About | The Program | Page built from sections (SplitTextImage, TextBlock). Copy to come from Erin |
+| About | The Program | Erin's story (`src/content/pages/about.md`) beside a tilted theatre photo |
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
 | Connect | Rehearsals | "Email us" mailto link and Instagram link |
-| Blog | TBC | Blog index and posts |
+| Blog | | Blog index and posts |
 
 ### Not included (Erin may add these herself after handover)
 Forms, organisation registration and listing fees, donations, map, events, registry, site-wide search, directory filters.
@@ -532,12 +532,14 @@ If donations are added later:
   - People: Additional Support; Unique End of Life Planning; Australia Wide Support; Emotional and Grief Support Phone Numbers
 - Products and People pages each have intro copy at the top of LINKS.odt.
 - **Images:** Erin may swap images during review. Treat these as content changes: new master files in `src/assets/`, processed as in section 5.
-- **Open questions for Abby (don't fill them in):**
-  - DRAFT WORDING.odt has state-by-state community group headings (NSW, NT, QLD, TAS, VIC, WA, no links yet) that were meant for Connect. Now that Connect is a contact page, where do they go?
-  - About page copy and illustration.
-  - Blog theatre name, colour and illustration.
-  - Erin to confirm the Australia Counselling number (1300 855 148) and supply one-line summaries for the five phone lines (Lifeline, Beyond Blue, Griefline, MensLine Australia, Australia Counselling). They currently show "[PLACEHOLDER: one-line description from Erin]".
-  - Typos to confirm with Erin, not silently fix in names: "Widly Ready", "@hesimplegiftofabag", "Our Mob and Cancer (" (unclosed bracket).
+- **Still needed from Erin (checked against the live site, 6 Dec 2026). Don't fill these in:**
+  - Summaries for 42 listings that show "[PLACEHOLDER: short description]".
+  - One-line summaries for the five phone lines (Lifeline, Beyond Blue, Griefline, MensLine Australia, Australia Counselling), which show "[PLACEHOLDER: one-line description from Erin]". Erin to confirm the Australia Counselling number (1300 855 148).
+  - People page intro (`src/pages/people.astro` shows "[PLACEHOLDER: one or two sentences introducing the People page]").
+  - Real blog posts. The four sample posts must be removed or unpublished before go-live.
+  - Confirm the spelling of "Widly Ready" against the business's own site. Don't change it until Erin confirms.
+  - State-by-state community group headings in DRAFT WORDING.odt (NSW, NT, QLD, TAS, VIC, WA, no links yet). They aren't on the site. Erin to send links (to add as a People category) or leave them for after handover.
+- **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
 ### Content notes
 - Spell check before go-live, but company names often have unusual spelling on purpose: check each against the company's own site before changing it.
