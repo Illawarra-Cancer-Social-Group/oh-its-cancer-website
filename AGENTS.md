@@ -539,6 +539,7 @@ If donations are added later:
   - Real blog posts. The four sample posts must be removed or unpublished before go-live.
   - Confirm the spelling of "Widly Ready" against the business's own site. Don't change it until Erin confirms.
   - State-by-state community group headings in DRAFT WORDING.odt (NSW, NT, QLD, TAS, VIC, WA, no links yet). They aren't on the site. Erin to send links (to add as a People category) or leave them for after handover.
+- **Still to build before handover (Abby, after the preview feedback round):** the CMS build for pages and navigation. Right now the main pages are `.astro` files in `src/pages/` and the nav is hard-coded in `src/navigation.ts`, so "Pages" and "Navigation" in section 7 describe the target, not the current code. Erin can't build pages or edit the menu in the CMS until this is done. When building it, move the current live text into the CMS content files. Don't rebuild from the old drafts, or Erin's feedback edits get lost.
 - **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
 ### Content notes
