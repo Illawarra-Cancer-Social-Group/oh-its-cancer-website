@@ -328,7 +328,7 @@ Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/
 - `TextBlock`: plain content on any surface, for About, Connect, blog posts and anything Erin adds.
 - Footer: black curtain texture (the same texture sits behind every page), site logo, footer nav, copyright bar.
 
-**Stage rigging (V3, Dec 2026):** the Products and People panels have a theatre stage behind their content: a ceiling bar with lights across the top, and trusses, a costume rack, a wig head and crates across the bottom. It's one reusable component (`StageBackdrop`, with `ceiling` and `base` pictures), switched on with the `stage` option on `PageLayout`. Every page uses the shared pictures for now; Abby will make different stage art for each page, so each page can pass its own. The black curtain texture is the full-bleed page background behind the panel. The red curtain picture is gone.
+**Stage rigging (V3, Dec 2026):** the Products and People panels have a theatre stage behind their content: a ceiling bar with lights across the top, and trusses, a costume rack, a wig head and crates across the bottom. It's one reusable component (`StageBackdrop`, with `ceiling` and `base` pictures), switched on with the `stage` option on `PageLayout`. Every page uses the shared pictures for now. Erin supplies all images, including any different stage art per page; each page can pass its own. The black curtain texture is the full-bleed page background behind the panel. The red curtain picture is gone.
 - Computers and big tablets (960px wide or more, at least 600px tall): the stage stays still while the listing cards scroll over it. It's a sticky layer inside the panel, not a fixed background (those break on iPhones). The layer starts at the top of the panel and stops at its bottom, so the costumes and crates line up with the panel's bottom edge and it never covers the footer. The ceiling is pinned to the top at full panel width. The bottom picture is cropped from its top, so any cropping takes the tops of the trusses.
 - Phones, short screens (under 600px tall) and `prefers-reduced-motion: reduce`: the stage scrolls with the page. The ceiling sits at the top of the panel and the costumes sit at the bottom, after the last listing.
 - Both pictures are decoration: `alt=""`, inside an `aria-hidden` wrapper, lazy-loaded.
@@ -540,6 +540,8 @@ If donations are added later:
   - Confirm the spelling of "Widly Ready" against the business's own site. Don't change it until Erin confirms.
   - State-by-state community group headings in DRAFT WORDING.odt (NSW, NT, QLD, TAS, VIC, WA, no links yet). They aren't on the site. Erin to send links (to add as a People category) or leave them for after handover.
 - **Still to build before handover (Abby, after the preview feedback round):** the CMS build for pages and navigation. Right now the main pages are `.astro` files in `src/pages/` and the nav is hard-coded in `src/navigation.ts`, so "Pages" and "Navigation" in section 7 describe the target, not the current code. Erin can't build pages or edit the menu in the CMS until this is done. When building it, move the current live text into the CMS content files. Don't rebuild from the old drafts, or Erin's feedback edits get lost.
+- **Also still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
+- **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).
 - **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
 ### Content notes
@@ -570,7 +572,7 @@ Rules:
   - reduced motion turned on
   - the Cloudflare preview link on a real phone
   - after a change to the search: a screen reader (VoiceOver on iPhone is fine) announces the results count
-- A scheduled GitHub Action checks external listing links weekly and opens an issue listing broken ones.
+- A scheduled GitHub Action checks external listing links monthly and opens an issue listing broken ones. **Not built yet** (still to build before handover, see section 8).
 
 ---
 
@@ -636,7 +638,7 @@ Stop and get help if a pull request:
 3. Run `npm audit` and fix anything high or critical.
 4. Log in to Pages CMS and make a test edit.
 5. Check the domain renewal date and the card on file.
-6. Review the broken-link issues from the weekly checker.
+6. Review the broken-link issues from the monthly checker.
 7. Confirm 2FA, recovery codes and the backup owner are still current.
 
 ---
