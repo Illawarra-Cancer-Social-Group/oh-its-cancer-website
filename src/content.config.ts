@@ -108,13 +108,18 @@ const listings = defineCollection({
         error: 'Keep the summary to 40 words or fewer.',
       }),
 
-    url: z
-      .string({ error: 'Every listing needs a web address.' })
-      .trim()
-      .startsWith('https://', { error: 'The web address must start with https://' })
-      .refine((value) => URL.canParse(value), {
-        error: 'The web address isn’t valid. Check it for typos or spaces.',
-      }),
+    // Optional, but a listing needs a web address or a phone number (checked below)
+    url: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .trim()
+        .startsWith('https://', { error: 'The web address must start with https://' })
+        .refine((value) => URL.canParse(value), {
+          error: 'The web address isn’t valid. Check it for typos or spaces.',
+        })
+        .optional(),
+    ),
 
     category: z.preprocess(
       toCategoryId,
@@ -147,7 +152,12 @@ const listings = defineCollection({
     lastChecked: z.coerce.date({
       error: 'Add the date the details were last checked.',
     }),
-  }),
+  })
+    // A listing with neither would have no way for anyone to reach the service.
+    // The build message names the listing's file above this text.
+    .refine((listing) => Boolean(listing.url || listing.phone), {
+      error: 'This listing needs a web address or a phone number (or both). Fill in at least one.',
+    }),
 });
 
 // ---------- Blog posts ----------
