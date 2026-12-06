@@ -76,9 +76,15 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
     position: relative;
     overflow: hidden;
     display: grid;
-    min-height: 36rem;
+    /* Tall enough for the menu plus the sign (80% of the width, 0.91 as tall as it is wide) */
+    min-height: max(30rem, calc(var(--menu-space) + min(73.1vw, 31rem) + 1.5rem));
     background-color: var(--colour-night);
     padding-block-start: var(--menu-space);
+  }
+
+  /* The <picture> wrapper takes no space of its own (it would add an extra row to the grid) */
+  .hero > picture {
+    display: contents;
   }
 
   /* The drive-in picture fills the hero edge to edge. On phones the crop is nudged
@@ -94,8 +100,14 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
 
   /* The content-width box that holds the sign and the woman */
   .hero__inner {
-    position: relative;
-    grid-area: 1 / 1;
+    /* Phones: the sign's width. The woman is sized separately (see below). */
+    --sign-width: 80%;
+    /* Fills the hero below the menu. The sign stands on the bottom edge of the hero. */
+    position: absolute;
+    inset: var(--menu-space) 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
     width: 100%;
     max-width: var(--page-max-width);
     margin-inline: auto;
@@ -105,8 +117,9 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
   .hero__title {
     position: relative;
     z-index: 1;
-    width: min(80%, 34rem);
-    margin: 0 auto;
+    width: var(--sign-width);
+    max-width: 34rem;
+    margin: 0;
     /* Nudged right of centre, as in the mock-up, so the woman covers only the corner */
     translate: -4% 0;
   }
@@ -125,6 +138,8 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
     z-index: 2;
     right: -7%;
     bottom: 0;
+    /* Small enough to cover only the sign's corner, never its words. (On wider screens
+       she's sized from the sign instead, see below.) */
     width: 31%;
     max-width: 14rem;
     height: auto;
@@ -152,10 +167,8 @@ const mobile = await makeSet(mobileBg, [640, 1100, 1600]);
 
     .hero__inner {
       --sign-width: 54%;
-      position: absolute;
       inset: 0 var(--page-gutter);
       width: auto;
-      margin-inline: auto;
     }
 
     /* The sign stands on the bottom edge of the hero (its posts reach the ground), and
