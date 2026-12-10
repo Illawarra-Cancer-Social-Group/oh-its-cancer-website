@@ -71,6 +71,13 @@ const { colour, illustration } = navItem('/connect/');
     font-weight: 700;
   }
 
+  /* Tighter than other buttons, so the long Facebook label wraps onto two neat lines at most */
+  .connect__card .pill-button {
+    padding-inline: var(--space-m);
+    letter-spacing: 0.06em;
+    text-wrap: balance;
+  }
+
   .connect__detail {
     margin: 0;
     overflow-wrap: anywhere;
