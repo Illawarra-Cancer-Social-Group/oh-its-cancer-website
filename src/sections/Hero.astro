@@ -4,57 +4,50 @@
   starry sky, the "Oh Shit! It's Cancer! Now what?" marquee sign on the left
   and the shocked woman on the right.
 
+  The layout is the same on every screen, just bigger or smaller.
+
   The background is one finished picture (stars, trees, cars and the movie
-  screen with the explosion). There are two versions: a wide one for
-  computers and tablets and one for phones, where the explosion screen sits
-  further left. The browser picks one using the same width (48rem) where the
-  hero switches to its phone layout.
+  screen with the explosion). It reaches up behind the menu, so the sign can
+  sit right under the menu however many rows the menu takes.
 
   The explosion screen must always be fully visible. The picture is sized and
-  placed so the screen sits above the woman (computers and tablets) or above
-  the sign (phones). If the background files ever change, re-measure where the
-  screen sits in them and update the numbers marked "screen" in the styles.
+  placed so the screen sits above the woman, beside the sign. If the background
+  file ever changes, re-measure where the screen sits in it and update the
+  numbers marked "screen" in the styles.
 
   The marquee sign is the site's logo artwork, so it's the page's <h1> as
   an image with the full title as its alt text (WCAG allows logos as images
   of text). The background and the woman are decoration (alt="").
 
-  Computers and tablets: the woman stands behind the sign, at the right.
-  Phones: she sits in front of the bottom right corner of the sign, clear of
-  the words, and the Chookas banner below overlaps the sign's posts.
+  The woman stands behind the sign, at the right. The Chookas banner below
+  overlaps the bottom of the sign's posts.
 
   Props: none.
 */
 import { Image, getImage } from 'astro:assets';
 import sign from '../assets/home/marquee-sign.png';
 import woman from '../assets/home/hero-woman.webp';
-import desktopBg from '../assets/home/hero-bg-desktop.jpg';
-import mobileBg from '../assets/home/hero-bg-mobile.jpg';
+import background from '../assets/home/hero-bg-desktop.jpg';
 
-// Make each background in a few widths (never wider than 2560) as WebP.
-const makeSet = async (src: ImageMetadata, widths: number[]) => {
-  const images = await Promise.all(widths.map((width) => getImage({ src, width, format: 'webp', quality: 75 })));
-  return { srcset: images.map((i) => `${i.src} ${i.attributes.width}w`).join(', '), fallback: images[images.length - 1] };
-};
-const desktop = await makeSet(desktopBg, [1280, 1920, 2560]);
-const mobile = await makeSet(mobileBg, [1100, 1600, 2215]);
+// Make the background in a few widths (never wider than 2560) as WebP.
+const images = await Promise.all(
+  [900, 1280, 1920, 2560].map((width) => getImage({ src: background, width, format: 'webp', quality: 75 })),
+);
+const srcset = images.map((i) => `${i.src} ${i.attributes.width}w`).join(', ');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <picture>
-    <source media="(min-width: 48rem)" srcset={desktop.srcset} sizes="min(210vw, 2520px)" width="2560" height="1707" />
-    <img
-      class="hero__background"
-      src={mobile.fallback.src}
-      srcset={mobile.srcset}
-      sizes="min(480vw, 2215px)"
-      width="2215"
-      height="1435"
-      alt=""
-      loading="eager"
-      fetchpriority="high"
-    />
-  </picture>
+  <img
+    class="hero__background"
+    src={images[images.length - 1].src}
+    srcset={srcset}
+    sizes="min(210vw, 2520px)"
+    width="2560"
+    height="1707"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+  />
 
   <!-- Sign and woman sit inside the page's content width; the picture behind runs edge to edge -->
   <div class="hero__inner">
@@ -64,46 +57,38 @@ const mobile = await makeSet(mobileBg, [1100, 1600, 2215]);
       src={sign}
       alt="Oh Shit! It’s Cancer! Now what?"
       widths={[500, 900, 1300, 1600]}
-      sizes="(min-width: 48rem) 52vw, 92vw"
+      sizes="min(70vw, 56rem)"
       loading="eager"
     />
   </h1>
 
-  <Image class="hero__woman" src={woman} alt="" widths={[300, 500, 900]} sizes="(min-width: 48rem) min(35vw, 28rem), 42vw" loading="eager" />
+  <Image class="hero__woman" src={woman} alt="" widths={[300, 500, 900]} sizes="min(36vw, 28rem)" loading="eager" />
   </div>
 </section>
 
 <style>
   .hero {
-    /* Space at the top for the menu, which floats over the hero (two rows on phones) */
-    --menu-space: 7.5rem;
-    /* Phones: the sign's width. Everything else in the phone hero is sized from it. */
-    --sign-width: min(80vw, 28rem);
+    /* Space each side of the sign and the woman. Slim on phones, so the sign is as big as it can be. */
+    --side: 3vw;
     /* Width of the content box that holds the sign and the woman */
-    --content: min(100vw - 2 * var(--page-gutter), var(--page-max-width));
+    --content: min(100vw - 2 * var(--side), var(--page-max-width));
     position: relative;
-    overflow: hidden;
-    display: grid;
-    /* Tall enough for the menu, the explosion screen, then the sign under it */
-    min-height: max(30rem, calc(var(--menu-space) + 1.45 * var(--sign-width)));
-    background-color: var(--colour-night);
-    padding-block-start: var(--menu-space);
-  }
-
-  /* The <picture> wrapper takes no space of its own (it would add an extra row to the grid) */
-  .hero > picture {
-    display: contents;
+    /* As tall as the sign: 74% of the content width, and 1.094 times as wide as it is tall */
+    height: calc(var(--content) * 0.74 / 1.094);
+    /* Trim the sides and the bottom, but let the picture show above, behind the menu */
+    overflow-x: clip;
+    clip-path: inset(-100vh 0 0);
   }
 
   /* The drive-in picture stands on the bottom of the hero and runs past both sides.
-     In the phone picture the screen is 15.8% of the width, centred 34.5% across, and
-     its bottom edge is 15.1% of the width above the ground. At 6 times the sign's
-     width, the screen clears the top of the sign. */
+     The screen runs from 50.6% to 67.6% across it. The picture is big enough to lift
+     the screen above the woman's head, and slid sideways so the screen starts just
+     right of the sign. It's never so narrow that it leaves a gap on the left. */
   .hero__background {
-    --w: calc(6 * var(--sign-width));
+    --w: max(calc(2.1 * var(--content)), calc((50% + 0.164 * var(--content)) / 0.506));
     position: absolute;
     bottom: 0;
-    left: calc(50% - 0.345 * var(--w));
+    left: calc(50% + 0.164 * var(--content) - 0.506 * var(--w));
     width: var(--w);
     max-width: none; /* the site's image reset would cap it at the window width */
     height: auto;
@@ -111,24 +96,22 @@ const mobile = await makeSet(mobileBg, [1100, 1600, 2215]);
 
   /* The content-width box that holds the sign and the woman */
   .hero__inner {
-    /* Fills the hero below the menu. The sign stands on the bottom edge of the hero. */
     position: absolute;
-    inset: var(--menu-space) 0 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    width: 100%;
+    inset: 0 var(--side);
     max-width: var(--page-max-width);
     margin-inline: auto;
   }
 
-  /* The sign: most of the width on phones, nudged left to make room for the woman */
+  /* The sign is the star: 74% of the content width, standing on the bottom edge of
+     the hero (its posts reach the ground). The picture has an empty left edge, so
+     it's pulled left until the sign itself lines up with the content. */
   .hero__title {
-    position: relative;
+    position: absolute;
     z-index: 1;
-    width: var(--sign-width);
+    left: -4%;
+    bottom: 0;
+    width: 74%;
     margin: 0;
-    translate: -12% 0;
   }
 
   .hero__sign {
@@ -138,60 +121,21 @@ const mobile = await makeSet(mobileBg, [1100, 1600, 2215]);
     filter: drop-shadow(0.4rem 0.6rem 0 color-mix(in srgb, var(--colour-black) 35%, transparent));
   }
 
-  /* Phones: the woman peeks up in front of the sign's bottom right corner, just right
-     of the lettering. The Chookas banner below covers her waist, not her shoulders. */
+  /* The woman stands at the right, behind the sign, clear of its lettering. All of
+     her fits inside the content width, and her head stays below the explosion
+     screen. The bottom fifth of the picture (below her elbows) is out of sight. */
   .hero__woman {
     position: absolute;
-    z-index: 2;
-    left: calc(50% + 0.12 * var(--sign-width));
-    bottom: 0.75rem;
-    width: calc(0.525 * var(--sign-width));
+    right: 2%;
+    bottom: calc(-0.08 * var(--content));
+    width: 37.5%;
     max-width: none;
     height: auto;
   }
 
   @media (min-width: 48rem) {
     .hero {
-      /* Tall enough for the menu plus the sign, which is 74% of the content width and
-         0.91 as tall as it is wide (the sign picture is 1.094 times as wide as tall) */
-      min-height: max(30rem, calc(var(--content) * 0.74 / 1.094 + 5.5rem));
-      padding-block-start: 0;
-    }
-
-    /* In the wide picture the screen runs from 50.6% to 67.6% across. The picture is
-       big enough to lift the screen above the woman's head, and slid sideways so the
-       screen starts just right of the sign. It's never so narrow that it leaves a gap
-       on the left. */
-    .hero__background {
-      --w: max(calc(2.1 * var(--content)), calc((50% + 0.164 * var(--content)) / 0.506));
-      left: calc(50% + 0.164 * var(--content) - 0.506 * var(--w));
-    }
-
-    .hero__inner {
-      inset: 0 var(--page-gutter);
-      width: auto;
-    }
-
-    /* The sign is the star: 74% of the content width, standing on the bottom edge of
-       the hero (its posts reach the ground). The picture has an empty left edge, so
-       it's pulled left until the sign itself lines up with the content. */
-    .hero__title {
-      position: absolute;
-      left: -4%;
-      bottom: 0;
-      width: 74%;
-      translate: none;
-    }
-
-    /* The woman stands at the right, behind the sign, clear of its lettering. All of
-       her fits inside the content width, and her head stays below the explosion
-       screen. The bottom fifth of the picture (below her elbows) is out of sight. */
-    .hero__woman {
-      z-index: 0;
-      left: auto;
-      right: 2%;
-      bottom: calc(-0.08 * var(--content));
-      width: 37.5%;
+      --side: var(--page-gutter);
     }
   }
 </style>

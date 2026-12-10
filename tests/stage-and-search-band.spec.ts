@@ -6,8 +6,9 @@
   - the search box sits in the empty space inside the rigging picture, touching
     none of the artwork, and scrolls away with the page
   - the warm white panel sits behind every listing card
-  - the home page hero loads the phone picture at 390px and the wide one at 1280px
+  - the home page hero loads a small picture on phones and a bigger one at 1280px
   - the explosion screen in the hero is never cut off or covered
+  - the hero's sign sits right under the menu at every size, with no blank space
 
   Never weaken, skip or delete these tests to make them pass (AGENTS.md, rule 2).
 */
@@ -117,46 +118,56 @@ test.describe('Search box scrolls with the page', () => {
 });
 
 test.describe('Home hero picture', () => {
-  const currentSrc = async (page: Page) => {
-    await page.goto('/');
-    return page.locator('.hero__background').evaluate((img: HTMLImageElement) => img.currentSrc);
-  };
-
-  test('loads the phone picture at 390px wide', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect(await currentSrc(page)).toContain('hero-bg-mobile');
-  });
-
-  test('loads the wide picture at 1280px wide', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    expect(await currentSrc(page)).toContain('hero-bg-desktop');
+  test('phones load a smaller picture than computers', async ({ page }) => {
+    const loadedWidth = async (width: number) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      return page.locator('.hero__background').evaluate((img: HTMLImageElement) => {
+        const file = new URL(img.currentSrc).pathname;
+        return parseInt(img.srcset.split(', ').find((entry) => entry.startsWith(file))!.split(' ')[1]);
+      });
+    };
+    expect(await loadedWidth(390)).toBeLessThanOrEqual(900);
+    expect(await loadedWidth(1280)).toBeGreaterThanOrEqual(1920);
   });
 
   test('the explosion screen is never cut off, or covered by the sign or the woman', async ({ page }) => {
-    for (const width of [320, 390, 640, 960, 1280, 1920, 2560]) {
+    for (const width of [320, 390, 640, 767, 768, 960, 1280, 1920, 2560]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
-      const { bg, sign, woman, menu } = await page.evaluate(() => {
+      const { bg, hero, sign, woman, menu } = await page.evaluate(() => {
         const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON();
-        return { bg: rect('.hero__background'), sign: rect('.hero__sign'), woman: rect('.hero__woman'), menu: rect('.site-nav__list') };
+        return {
+          bg: rect('.hero__background'),
+          hero: rect('.hero'),
+          sign: rect('.hero__sign'),
+          woman: rect('.hero__woman'),
+          menu: rect('.site-nav__list'),
+        };
       });
-      // Where the screen sits in each picture, as a share of the picture's width (and up from its bottom)
-      const at = width < 768 ? { l: 0.266, r: 0.424, t: 0.239, b: 0.151 } : { l: 0.506, r: 0.676, t: 0.252, b: 0.157 };
+      // Where the screen sits in the picture, as a share of the picture's width (and up from its bottom)
       const screen = {
-        left: bg.left + at.l * bg.width,
-        right: bg.left + at.r * bg.width,
-        top: bg.bottom - at.t * bg.width,
-        bottom: bg.bottom - at.b * bg.width,
+        left: bg.left + 0.506 * bg.width,
+        right: bg.left + 0.676 * bg.width,
+        top: bg.bottom - 0.252 * bg.width,
+        bottom: bg.bottom - 0.157 * bg.width,
       };
       expect(screen.left, `Screen cut off on the left at ${width}px`).toBeGreaterThanOrEqual(0);
       expect(screen.right, `Screen cut off on the right at ${width}px`).toBeLessThanOrEqual(width);
       expect(screen.top, `Screen is under the menu at ${width}px`).toBeGreaterThanOrEqual(menu.bottom);
       expect(screen.bottom, `The woman covers the screen at ${width}px`).toBeLessThanOrEqual(woman.top + 0.005 * woman.height);
-      // Phones: the sign's artwork starts 2.9% down its picture. Wider: it ends 93.8% across.
-      if (width < 768) expect(screen.bottom, `The sign covers the screen at ${width}px`).toBeLessThanOrEqual(sign.top + 0.03 * sign.height);
-      else expect(screen.left, `The sign covers the screen at ${width}px`).toBeGreaterThanOrEqual(sign.left + 0.938 * sign.width);
+      // The sign's artwork ends 93.8% across its picture
+      expect(screen.left, `The sign covers the screen at ${width}px`).toBeGreaterThanOrEqual(sign.left + 0.938 * sign.width);
       // The woman is never cut off at the sides
       expect(woman.right, `The woman is cut off at ${width}px`).toBeLessThanOrEqual(width + 0.07 * woman.width);
+      // The picture fills the hero, right up behind the menu
+      expect(bg.left, `Gap left of the picture at ${width}px`).toBeLessThanOrEqual(0);
+      expect(bg.right, `Gap right of the picture at ${width}px`).toBeGreaterThanOrEqual(width);
+      expect(bg.top, `Gap above the picture at ${width}px`).toBeLessThanOrEqual(0);
+      expect(bg.bottom).toBeCloseTo(hero.bottom, 0);
+      // The sign sits right under the menu: no overlap, and no blank space
+      expect(sign.top, `The menu covers the sign at ${width}px`).toBeGreaterThanOrEqual(menu.bottom);
+      expect(sign.top - menu.bottom, `Blank space under the menu at ${width}px`).toBeLessThanOrEqual(32);
     }
   });
 });

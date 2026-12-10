@@ -165,11 +165,9 @@ const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', qu
     padding: var(--space-l) var(--page-gutter) var(--space-m);
   }
 
-  /* Home page: the menu floats over the top of the hero picture */
+  /* Home page: the hero picture reaches up behind the menu, so keep the menu in front */
   .site-header--home {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
+    position: relative;
     z-index: 3;
   }
 
@@ -287,7 +285,8 @@ const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', qu
     top: 52%;
   }
 
-  @media (max-width: 47.99rem) {
+  /* Up to 960px: logo and centred menu only. The stars don't fit beside them. */
+  @media (max-width: 60rem) {
     .site-footer__inner {
       text-align: center;
     }
