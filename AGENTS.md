@@ -216,7 +216,7 @@ All colours, fonts and layout widths are defined once in `src/styles/tokens.css`
 - Abby's mock-up artboards are **1336px** wide. That's the 1280px container plus 28px gutters each side, so the mock-ups show the layout at its full width.
 - **Full-bleed backgrounds** (the hero picture, the black curtain texture behind every page, maroon and black sections, footer texture) run edge to edge at any screen width. Only their content sits inside `--width-content`.
 - Don't widen the container past 1280px. Wider directory cards are harder to scan.
-- Breakpoints: 640px (one column, flat tilts, grid nav) and 960px (two columns, stacked hero and split sections).
+- Breakpoints: 640px (one column, flat tilts, grid nav) and 960px (two columns, stacked split sections).
 
 ### Palette
 
@@ -319,7 +319,7 @@ Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/
 - Shadows, tilts and frame colours are tokens in `tokens.css` (`--shadow-s`, `--shadow-m`, `--tilt-*`, `--banner-frame`, `--photo-frame`).
 
 **Reusable sections** (`src/sections/`, all available to Erin in the CMS unless marked). Build them from the V2 building blocks. Existing components (`Hero`, `ChookasBanner`, `SectionCards`, `Synopsis`) become or feed these sections. If a section's file name differs from the name below, update this list to match the code.
-- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and a taller crop for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge. The sign and the woman sit inside `--width-content` and are placed so they never cover the explosion screen at any width. The pictures are decoration (`alt=""`), not lazy-loaded.
+- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The layout is the same at every width, just bigger or smaller: sign on the left, woman on the right with the explosion screen above her. The background is one finished composite picture (stars, trees, cars and the movie screen with the explosion). It runs edge to edge and up behind the menu, so the sign sits right under the menu with no blank space. The sign and the woman sit inside `--width-content` and are placed so they never cover the explosion screen at any width. The picture is decoration (`alt=""`), not lazy-loaded.
 - `IntroBanner` (currently `ChookasBanner`): tilted mint panel with "Chookas!" and its explanation, heading, short intro and optional illustration.
 - `SectionCards`: tilted section cards (illustration panel, plain label, theatre name). Home shows four: About, Products, People, Connect. In the CMS each card picks a page from a dropdown (reference field), plus its theatre name and illustration, so Erin can add cards for new pages.
 - `SplitTextImage`: heading and text beside a tilted framed image, on maroon.
