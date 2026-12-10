@@ -9,3 +9,5 @@ links:
     page: src/content/pages/connect.yml
   - label: Blog
     page: src/content/pages/blog.yml
+  - label: Test
+    page: src/content/pages/test-page.yml
