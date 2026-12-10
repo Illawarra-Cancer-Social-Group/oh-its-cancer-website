@@ -68,8 +68,8 @@ const groups = categories
           </div>
           <ul class="directory__list">
             {listings.map((listing) => (
-              <li data-search-item data-text={`${listing.data.name} ${listing.data.summary} ${category.data.name}`.toLowerCase()}>
-                <ListingCard listing={listing.data} categoryName={category.data.name} />
+              <li data-search-item data-text={`${listing.data.name} ${listing.data.summary ?? ''} ${category.data.name}`.toLowerCase()}>
+                <ListingCard listing={listing.data} />
               </li>
             ))}
           </ul>

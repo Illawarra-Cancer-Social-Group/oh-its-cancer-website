@@ -100,13 +100,16 @@ const listings = defineCollection({
       .trim()
       .min(1, { error: 'Every listing needs a name.' }),
 
-    summary: z
-      .string({ error: 'Every listing needs a summary.' })
-      .trim()
-      .min(1, { error: 'Every listing needs a summary.' })
-      .refine((text) => wordCount(text) <= 40, {
-        error: 'Keep the summary to 40 words or fewer.',
-      }),
+    summary: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .trim()
+        .refine((text) => wordCount(text) <= 40, {
+          error: 'Keep the summary to 40 words or fewer.',
+        })
+        .optional(),
+    ),
 
     // Optional, but a listing needs a web address or a phone number (checked below)
     url: z.preprocess(

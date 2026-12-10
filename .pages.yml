@@ -78,9 +78,8 @@ content:
 
       - name: summary
         label: Summary
-        description: What they offer, in plain language. 40 words or fewer.
+        description: One sentence on what this is. Optional.
         type: text
-        required: true
 
       - name: url
         label: Web address
