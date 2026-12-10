@@ -8,5 +8,7 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // Empty on purpose: Cloudflare needs this to build a preview link for each pull request
+  "previews": {}
 }
