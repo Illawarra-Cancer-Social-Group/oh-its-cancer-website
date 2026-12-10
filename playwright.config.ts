@@ -41,6 +41,7 @@ export default defineConfig({
       command: `node tests/fixture-site.mjs ${FIXTURE_PORT}`,
       url: `http://localhost:${FIXTURE_PORT}`,
       timeout: 120_000, // it builds the site first
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 2000 }, // time to delete its temporary copy
       reuseExistingServer: false,
     },
   ],
