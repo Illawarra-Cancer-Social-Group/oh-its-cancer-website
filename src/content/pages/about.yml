@@ -41,7 +41,6 @@ sections:
     _block: SplitTextImage
 colour: mint
 theatreName: The Program
-intro: The cast and crew behind the curtains
 illustration: /src/assets/illustrations/speaker-box.png
 illustrationAlt: decorative
 bannerSide: right
