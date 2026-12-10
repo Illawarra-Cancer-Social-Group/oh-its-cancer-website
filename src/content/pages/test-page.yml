@@ -1,0 +1,16 @@
+title: Test page
+published: false
+slug: test
+sections:
+  - word: Test page
+    heading: Tester
+    text: Testing text
+    illustration: /src/assets/illustrations/popcorn.png
+    illustrationAlt: decorative
+    surface: butter
+    hidden: false
+    _block: IntroBanner
+colour: maroon
+bannerSide: left
+panel: warm-white
+description: test page
