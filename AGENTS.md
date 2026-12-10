@@ -150,7 +150,7 @@ Rules:
 - Tap targets at least 44 × 44px.
 - A clear, high-contrast focus outline on everything focusable. Never remove outlines without a visible replacement.
 - Everything works with a keyboard alone, in a logical order. No keyboard traps.
-- **Section cards (Home):** the whole card is one link. Its accessible name includes both labels, for example "Products: Costuming". No "Explore" text (Erin's decision, Dec 2026).
+- **Section cards (Home):** the whole card is one link. Its accessible name includes both labels, for example "Products Costuming". No "Explore" text (Erin's decision, Dec 2026).
 - **Listing cards (directory pages):** the card is not a link. The listing name is the link. Phone and email, if present, are separate normal links. A listing with no web address (phone only) shows its name as a plain heading, with no link and no external-site icon, and its phone number as a clear `tel:` link.
 - **Directory search:** follows the accessibility rules in "Directory search" in section 7 (visible label, results announced, works without JavaScript).
 - Link text makes sense out of context. No "click here" or "read more" on its own.
@@ -188,8 +188,8 @@ Rules:
 
 | Use | Master width | Served weight target (after processing) |
 |---|---|---|
-| Full-width hero or full-bleed background | 2560px (cap: 2× the 1280px max content width) | under about 250KB |
-| Images inside the 1280px container | 2× their largest displayed width, up to 2560px | under about 200KB |
+| Full-width hero or full-bleed background | 2560px | under about 250KB |
+| Images inside the 75rem container | 2× their largest displayed width, up to 2560px | under about 200KB |
 | Section and banner illustrations | 2× their largest displayed width (usually 1000–1600px) | under about 150KB |
 | Card images | 800–1000px | under about 100KB |
 
@@ -211,8 +211,8 @@ The hero backgrounds (`hero-bg-desktop.jpg` and `hero-bg-mobile.jpg`) are finish
 
 ### Cognitive load
 - Plain language. Short sentences and paragraphs.
-- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About, Products, People, Connect, and Blog once there's a published post. On small screens it's a grid of boxed links, never hidden behind a menu button.
-- **Theatre names and plain labels:** on the Home section cards the plain label is large and the theatre name small (for example "Products" large, "Costuming" small), so the card names match the menu (V2, Dec 2026). Both are always visible and both are in the accessible name: section card link names and page `<h1>`s read "Products: Costuming".
+- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About us, Products, People, Connect, and Blog once there's a published post. On small screens the links are centred and wrap onto more rows, never hidden behind a menu button.
+- **Theatre names and plain labels:** on the Home section cards the plain label is large and the theatre name small (for example "Products" large, "Costuming" small), so the card names match the menu (V2, Dec 2026). Both are always visible, and both are in the card's link name ("Products Costuming"). On the pages themselves, the theatre name is a small line above the `<h1>`, not part of it.
 - Explain jargon and slang the first time it appears (for example, "Chookas!" = theatre slang for "good luck").
 
 ---
@@ -225,14 +225,14 @@ All colours, fonts and layout widths are defined once in `src/styles/tokens.css`
 
 | Token | Value | Use |
 |---|---|---|
-| `--width-content` | `1280px` | Max width of the content container: card grids, directory panel, banners, split text/image sections, header and footer content |
-| `--width-text` | `70ch` | Max width of running text inside the container |
-| `--gutter` | `max(1.25rem, 28px)` on desktop, at least `1.25rem` on small screens | Space between the container and the screen edge |
+| `--page-max-width` | `75rem` (1200px) | Max width of the content container: card grids, directory panel, banners, split text/image sections, header and footer content |
+| `--measure` | `70ch` | Max width of running text inside the container |
+| `--page-gutter` | `clamp(1rem, 4vw, 2rem)` (16px on phones, up to 32px) | Space between the container and the screen edge |
 
-- Abby's mock-up artboards are **1336px** wide. That's the 1280px container plus 28px gutters each side, so the mock-ups show the layout at its full width.
-- **Full-bleed backgrounds** (the hero picture, the black curtain texture behind every page, maroon and black sections, footer texture) run edge to edge at any screen width. Only their content sits inside `--width-content`.
-- Don't widen the container past 1280px. Wider directory cards are harder to scan.
-- Breakpoints: 640px (one column, flat tilts, grid nav) and 960px (two columns, stacked split sections).
+- Abby's mock-up artboards are **1336px** wide. The built layout is a little narrower.
+- **Full-bleed backgrounds** (the hero picture, the black curtain texture behind every page, maroon and black sections, footer texture) run edge to edge at any screen width. Only their content sits inside `--page-max-width`.
+- Don't widen the container past 75rem. Wider directory cards are harder to scan.
+- Breakpoints: 640px (one column, flat tilts) and 960px (two columns, stacked split sections).
 
 ### Palette
 
@@ -294,7 +294,7 @@ Use warm white instead of pure white everywhere, including button text.
 - Night, maroon or black: warm white or mustard outline
 - Red: warm white outline (mustard fails at 2.84:1)
 
-The surface classes (`.oic-surface-<name>`) set text and focus colours together.
+The surface classes (`.surface-dark` and `.surface-light` in `global.css`) set text, heading, link and focus colours together.
 
 ### Typography
 
@@ -335,7 +335,7 @@ Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/
 - Shadows, tilts and frame colours are tokens in `tokens.css` (`--shadow-s`, `--shadow-m`, `--tilt-*`, `--banner-frame`, `--photo-frame`).
 
 **Reusable sections** (`src/sections/`, all available to Erin in the CMS unless marked). Build them from the V2 building blocks. If a section's file name differs from the name below, update this list to match the code.
-- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and one for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge and up behind the menu, so the sign sits right under the menu with no blank space. **Tablets and computers:** sign on the left, woman on the right. Both sit inside `--width-content` and never cover the explosion screen. **Phones (Abby's mock-up, 10 Dec 2026):** the sign fills most of the hero, the woman stands in front of its bottom right corner without covering its words, three stars sit beside the top of the sign, and the explosion screen peeks out from behind the sign on the left. The pictures are decoration (`alt=""`), not lazy-loaded.
+- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and one for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge and up behind the menu, so the sign sits right under the menu with no blank space. **Tablets and computers:** sign on the left, woman on the right. Both sit inside `--page-max-width` and never cover the explosion screen. **Phones (Abby's mock-up, 10 Dec 2026):** the sign fills most of the hero, the woman stands in front of its bottom right corner without covering its words, three stars sit beside the top of the sign, and the explosion screen peeks out from behind the sign on the left. The pictures are decoration (`alt=""`), not lazy-loaded.
 - `IntroBanner`: tilted panel (mint unless Erin picks another colour) with a big script word such as "Chookas!" and its explanation, heading, short intro and optional illustration.
 - `SectionCards`: tilted section cards (illustration panel, plain label, theatre name). Home shows four: About, Products, People, Connect. In the CMS each card is a page picked from a dropdown. The card's menu name, theatre name, colour and illustration come from that page.
 - `SplitTextImage`: heading and text beside a tilted framed image, on maroon unless Erin picks another colour.
@@ -368,7 +368,7 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 | Maroon | Maroon | Warm white | Mustard | Warm white |
 | Night | Night | Warm white | Mustard | Warm white |
 
-- Field name `surface`, a select in `.pages.yml` and an enum in `src/content.config.ts`. Each value maps to one surface class (`.oic-surface-<name>`) in the component CSS.
+- Field name `surface`, a select in `.pages.yml` and an enum in `src/content.config.ts`. Black, maroon and night use the `.surface-dark` class. The others use `.surface-light`. The list is in `src/colours.ts`.
 - Sections with the option: `IntroBanner`, `TextBlock`, `SplitTextImage`. Each defaults to its designed colour (`IntroBanner` mint, `TextBlock` warm white, `SplitTextImage` maroon).
 - `PageBanner` takes its colour from the page's `colour` field, using the same list.
 - Sections without it: `Hero`, `SectionCards` (always on black), `Directory` and `LinkCards` (always on warm white) and the footer.
@@ -380,7 +380,7 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 
 | Plain label | Theatre name | Page type | Illustration | Colour |
 |---|---|---|---|---|
-| About | The Program | Content | Speaker box | Mint |
+| About us | The Program | Content | Speaker box | Mint |
 | Products | Costuming | Directory | Monster hand | Butter |
 | People | Props | Directory | Masks | Pink |
 | Connect | Rehearsals | Contact | Notepad | Green |
@@ -547,7 +547,7 @@ Mostly text articles with some images.
 | Plain label | Theatre name | Contents |
 |---|---|---|
 | Home | | Hero, IntroBanner ("Chookas!"), section cards (About, Products, People, Connect), Synopsis |
-| About | The Program | Erin's story (`src/content/pages/about.yml`) beside a tilted theatre photo |
+| About us | The Program | Erin's story (`src/content/pages/about.yml`) beside a tilted theatre photo |
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
 | Connect | Rehearsals | "Email us" mailto link and Facebook group link |
