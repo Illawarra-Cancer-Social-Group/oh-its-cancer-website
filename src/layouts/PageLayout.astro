@@ -14,10 +14,10 @@
     banner       (required) Everything PageBanner takes (title, eyebrow, intro, colour, illustration, side, width).
     panel        (optional) Panel colour: "warm-white" (default), "butter" or "maroon".
     narrow       (optional) true for a narrower panel, e.g. blog posts.
-    stage        (optional) true to put the theatre stage rigging behind the panel's content
-                 (Products and People). See StageBackdrop.astro for how it behaves.
-    stageCeiling (optional) A different ceiling picture for this page. Default: the shared one.
-    stageBase    (optional) A different bottom picture for this page. Default: the shared one.
+    stage        (optional) true to put the theatre lights and rigging across the top of the
+                 panel (Products and People). The search box sits in the empty space inside it.
+    stageCeiling (optional) A different rigging picture for this page. Default: the shared one.
+    stageBase    (optional) A picture for the bottom of the panel. Not used at the moment.
 
   Slots:
     default  The panel's content.
@@ -28,7 +28,6 @@ import BaseLayout from './BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
 import StageBackdrop from '../components/StageBackdrop.astro';
 import defaultCeiling from '../assets/stage/stage-ceiling.webp';
-import defaultBase from '../assets/stage/stage-base.webp';
 
 type BannerProps = ComponentProps<typeof PageBanner>;
 
@@ -43,7 +42,7 @@ interface Props {
   stageBase?: ImageMetadata;
 }
 
-const { title, description, banner, panel = 'warm-white', narrow = false, stage = false, stageCeiling = defaultCeiling, stageBase = defaultBase } = Astro.props;
+const { title, description, banner, panel = 'warm-white', narrow = false, stage = false, stageCeiling = defaultCeiling, stageBase } = Astro.props;
 const hasBeside = Astro.slots.has('beside');
 ---
 
@@ -55,7 +54,7 @@ const hasBeside = Astro.slots.has('beside');
     </div>
 
     <div
-      class:list={['page__panel', `page__panel--${panel}`, panel === 'maroon' ? 'surface-dark' : 'surface-light', { 'page__panel--narrow': narrow }]}
+      class:list={['page__panel', `page__panel--${panel}`, panel === 'maroon' ? 'surface-dark' : 'surface-light', { 'page__panel--narrow': narrow, 'page__panel--stage': stage }]}
     >
       {stage && <StageBackdrop ceiling={stageCeiling} base={stageBase} />}
       <div class:list={['page__content', { 'page__content--stage': stage }]}>
@@ -84,11 +83,10 @@ const hasBeside = Astro.slots.has('beside');
     position: relative;
     --panel-pad: clamp(1.25rem, 5vw, 5rem);
     margin: calc(var(--tuck) * -1) auto 0;
-    /* Always at least a screen tall, so the stage has room even when a search hides most listings */
+    /* Always at least a screen tall, so the panel doesn't collapse when a search hides most listings */
     min-height: 100dvh;
-    /* Lets the stage and the padding below size themselves from the panel's width (cqw) */
+    /* Lets the rigging and the search box size themselves from the panel's width (cqw) */
     container-type: inline-size;
-    /* "clip" (not "hidden") so the sticky stage still works */
     overflow: clip;
     border: var(--border-m) solid var(--colour-black);
     box-shadow: var(--shadow-m);
@@ -101,39 +99,42 @@ const hasBeside = Astro.slots.has('beside');
 
   /* Approved pairs: black on warm white / butter, warm white on maroon */
   .page__panel--warm-white {
-    --panel-bg: var(--colour-warm-white);
     background-color: var(--colour-warm-white);
   }
   .page__panel--butter {
-    --panel-bg: var(--colour-butter);
     background-color: var(--colour-butter);
   }
   .page__panel--maroon {
-    --panel-bg: var(--colour-maroon);
     background-color: var(--colour-maroon);
     color: var(--colour-text-on-dark);
   }
 
-  /* The panel's padding lives here, so the stage can run right to the panel's edges */
+  /* The panel's padding lives here, so the rigging can run right to the panel's edges */
   .page__content {
     position: relative;
     padding: calc(var(--tuck) + var(--space-2xl)) var(--panel-pad) var(--space-3xl);
   }
 
-  /* Stage pages: leave room under the ceiling lights at the top and above the
-     costumes at the bottom. The stage pictures scale with the panel's width, so
-     these gaps do too (ceiling about 39% as tall as it is wide, costume rack about 41%). */
-  .page__content--stage {
-    padding-block-start: calc(var(--tuck) + 21cqw);
-    padding-block-end: 41cqw;
+  /* Stage pages (Products and People). These numbers are measured from the rigging
+     picture, src/assets/stage/stage-ceiling.webp (1881 x 729). Below 59% of its height
+     it has an empty space, from 15.5% to 88% across, between the sandbags and the
+     pulley. The search box goes there (see DirectorySearch.astro).
+     - Wide screens: the picture is as wide as the panel.
+     - Phones: the picture is at least 45rem wide, so the empty space stays big enough
+       (over 7rem tall). It's centred on the empty space, which crops off the sandbags
+       and the pulley at the sides.
+     100cqw is the panel's width. */
+  .page__panel--stage {
+    --stage-width: max(100cqw, 45rem);
+    --stage-left: max(100cqw - var(--stage-width), min(0px, 50cqw - 0.5175 * var(--stage-width)));
+    /* 0.75rem in from each side, so the box and its focus outline never touch the rigging */
+    --search-space-left: max(0px, var(--stage-left) + 0.155 * var(--stage-width) - var(--panel-pad) + 0.75rem);
+    --search-space-width: min(100%, 0.725 * var(--stage-width) - 1.5rem);
+    --search-space-height: calc(0.159 * var(--stage-width));
   }
 
-  /* While the stage stays still it's a screen-tall layer in the flow; pull the
-     content back up over it by the same height. */
-  @media (min-width: 60rem) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-    .page__content--stage {
-      margin-block-start: -100dvh;
-    }
+  .page__content--stage {
+    padding-block-start: calc(var(--tuck) + 0.229 * var(--stage-width));
   }
 
   /* Blog posts: half-width banner with the picture beside it */

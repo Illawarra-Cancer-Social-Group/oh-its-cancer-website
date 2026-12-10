@@ -3,11 +3,10 @@
   ListingCard: one directory listing.
 
   Shows, in order (AGENTS.md, section 7), styled as the V2 mock-up card:
-  - the category, as a small label in the corner
   - the name, as a heading and a link to the organisation's website
     (if there's no website, the name is a plain heading and the phone
     number is the way in)
-  - the summary
+  - the summary, if there is one
   - phone (a tel: link) and email (a mailto: link), if filled in
 
   The website link opens in the same tab. It has an icon and hidden text
@@ -16,25 +15,21 @@
   their own separate links (AGENTS.md, section 5).
 
   Props:
-    listing       (required) The listing's details from src/content/listings/.
-    categoryName  (required) The name of the listing's category.
+    listing  (required) The listing's details from src/content/listings/.
 */
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   listing: CollectionEntry<'listings'>['data'];
-  categoryName: string;
 }
 
-const { listing, categoryName } = Astro.props;
+const { listing } = Astro.props;
 
 // tel: links work best with only digits and +, e.g. "02 4200 0000" becomes "0242000000"
 const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` : undefined;
 ---
 
 <article class="listing-card box-card">
-  <p class="listing-card__tag">{categoryName}</p>
-
   <h3 class="listing-card__name">
     {
       listing.url ? (
@@ -51,7 +46,7 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
     }
   </h3>
 
-  <p class="listing-card__summary">{listing.summary}</p>
+  {listing.summary && <p class="listing-card__summary">{listing.summary}</p>}
 
   {
     (listing.phone || listing.email) && (
@@ -80,16 +75,7 @@ const telHref = listing.phone ? `tel:${listing.phone.replace(/[^0-9+]/g, '')}` :
     flex-direction: column;
     gap: var(--space-xs);
     height: 100%;
-    padding: var(--space-s) var(--space-l) var(--space-l);
-  }
-
-  /* Small category label in the top corner, like a ticket stub */
-  .listing-card__tag {
-    align-self: flex-start;
-    margin: 0 0 var(--space-xs) calc(var(--space-s) - var(--space-l));
-    padding: 0 var(--space-s);
-    background-color: var(--colour-warm-white);
-    font-style: italic;
+    padding: var(--space-l);
   }
 
   .listing-card__name {

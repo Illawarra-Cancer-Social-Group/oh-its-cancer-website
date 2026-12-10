@@ -2,6 +2,7 @@
 /*
   People page (Props): directory listings for the "people" section,
   grouped by category, with search. Listings and categories are edited in Pages CMS.
+  The banner has no intro yet: Erin is writing one (see CONTENT-TODO.md).
 */
 import PageLayout from '../layouts/PageLayout.astro';
 import DirectoryList from '../components/DirectoryList.astro';
@@ -16,7 +17,6 @@ const { label, theatreName, colour, illustration } = navItem('/people/');
   banner={{
     eyebrow: theatreName,
     title: label,
-    intro: '[PLACEHOLDER: one or two sentences introducing the People page]',
     colour,
     illustration,
   }}

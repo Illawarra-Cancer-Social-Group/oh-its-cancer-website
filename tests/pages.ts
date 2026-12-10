@@ -9,6 +9,9 @@ import { join, sep } from 'node:path';
 
 export const DIST = join(process.cwd(), 'dist');
 
+/** The copy of the site with a pretend blog post and listing in it (tests/fixture-site.mjs) */
+export const FIXTURE_SITE = 'http://localhost:4330';
+
 export interface BuiltPage {
   /** The web address path, e.g. "/" or "/about/" */
   path: string;

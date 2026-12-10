@@ -68,8 +68,8 @@ const groups = categories
           </div>
           <ul class="directory__list">
             {listings.map((listing) => (
-              <li data-search-item data-text={`${listing.data.name} ${listing.data.summary} ${category.data.name}`.toLowerCase()}>
-                <ListingCard listing={listing.data} categoryName={category.data.name} />
+              <li data-search-item data-text={`${listing.data.name} ${listing.data.summary ?? ''} ${category.data.name}`.toLowerCase()}>
+                <ListingCard listing={listing.data} />
               </li>
             ))}
           </ul>
@@ -84,16 +84,9 @@ const groups = categories
     margin-block-start: var(--space-3xl);
   }
 
-  /* A solid patch behind the heading, so its text never sits on the stage artwork
-     (AGENTS.md, section 5: no text over busy illustrations) */
   .directory__heading {
-    position: relative;
-    width: fit-content;
-    max-width: 100%;
     margin: 0 auto var(--space-l);
-    padding: var(--space-xs) var(--space-l);
     text-align: center;
-    background-color: var(--panel-bg, var(--colour-warm-white));
   }
 
   .directory__heading p {

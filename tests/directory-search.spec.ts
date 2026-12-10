@@ -10,19 +10,22 @@
   - nothing the visitor types is sent anywhere or put in the page address
 
   The words searched for are read from the page at test time, so Erin can
-  add and remove listings without breaking these tests.
+  add and remove listings without breaking these tests. The blog tests run on
+  the copy of the site with a pretend post in it (tests/fixture-site.mjs), so
+  they still work when the real blog has no posts.
 
   Never weaken, skip or delete these tests to make them pass (AGENTS.md, rule 2).
 */
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { FIXTURE_SITE } from './pages';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const PAGES = [
   { path: '/products/', label: 'Search products', one: 'listing', many: 'listings', groups: true },
   { path: '/people/', label: 'Search people', one: 'listing', many: 'listings', groups: true },
-  { path: '/blog/', label: 'Search articles', one: 'article', many: 'articles', groups: false },
+  { path: '/blog/', label: 'Search articles', one: 'article', many: 'articles', groups: false, site: FIXTURE_SITE },
 ];
 
 const items = (page: Page) => page.locator('[data-search-item]');
@@ -36,8 +39,10 @@ async function wordsFromFirstItem(page: Page) {
   return words;
 }
 
-for (const { path, label, one, many, groups } of PAGES) {
+for (const { path, label, one, many, groups, site } of PAGES) {
   test.describe(`Search on ${path}`, () => {
+    if (site) test.use({ baseURL: site });
+
     test('has a visible label, a search input and no form', async ({ page }) => {
       await page.goto(path);
       const search = page.getByRole('search', { name: label });

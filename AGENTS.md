@@ -70,7 +70,7 @@ The design and features are set by Erin. Don't suggest design, UX or feature imp
 | Hosting | Cloudflare Workers with static assets (free plan) | Cloudflare recommends this over Cloudflare Pages for new sites; same free terms. Static file requests are free and unlimited, so bot traffic costs nothing. Builds run through Workers Builds, connected to the GitHub organisation. Chosen over Netlify (Nov 2026) because Netlify's free plan caps publishes and pauses the site when credits run out |
 | Domain and DNS | Domain registered at VentraIP (Erin owns it). DNS hosted on Cloudflare | Nameservers at VentraIP point to Cloudflare. Registration stays at VentraIP |
 | Repo | GitHub organisation, public repo | Created and owned by Abby during the build. Erin joins as an owner at handover (see "Accounts and access" in section 11). Rulesets protect `main`; bypass list is the Pages CMS GitHub App only |
-| Contact | `mailto:` link ("Email us") and Instagram link | No forms. Email: itscancer@outlook.com |
+| Contact | `mailto:` link ("Email us") and Facebook group link | No Instagram. No forms. Email: itscancer@outlook.com |
 | Fonts | Self-hosted `.woff2` files in `public/fonts/` | Atkinson Hyperlegible Next (body), Lobster Two (big headings and the menus), Yellowtail (short script words). See "Typography" in section 6 |
 | Tests | Playwright + `@axe-core/playwright` | Run on every page, every pull request |
 
@@ -195,7 +195,7 @@ To find a display width from the mock-ups: artboards are 1336px wide, so an imag
 
 ### Cognitive load
 - Plain language. Short sentences and paragraphs.
-- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About, Products, People, Connect, Blog. On small screens it's a grid of boxed links, never hidden behind a menu button.
+- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About, Products, People, Connect, and Blog once there's a published post. On small screens it's a grid of boxed links, never hidden behind a menu button.
 - **Theatre names and plain labels:** on the Home section cards the plain label is large and the theatre name small (for example "Products" large, "Costuming" small), so the card names match the menu (V2, Dec 2026). Both are always visible and both are in the accessible name: section card link names and page `<h1>`s read "Products: Costuming".
 - Explain jargon and slang the first time it appears (for example, "Chookas!" = theatre slang for "good luck").
 
@@ -216,7 +216,7 @@ All colours, fonts and layout widths are defined once in `src/styles/tokens.css`
 - Abby's mock-up artboards are **1336px** wide. That's the 1280px container plus 28px gutters each side, so the mock-ups show the layout at its full width.
 - **Full-bleed backgrounds** (the hero picture, the black curtain texture behind every page, maroon and black sections, footer texture) run edge to edge at any screen width. Only their content sits inside `--width-content`.
 - Don't widen the container past 1280px. Wider directory cards are harder to scan.
-- Breakpoints: 640px (one column, flat tilts, grid nav) and 960px (two columns, stacked hero and split sections).
+- Breakpoints: 640px (one column, flat tilts, grid nav) and 960px (two columns, stacked split sections).
 
 ### Palette
 
@@ -299,7 +299,7 @@ Rules:
 - Fallback stacks: body falls back to `system-ui, sans-serif`; display and script fall back to `cursive`.
 - Use `font-display: swap`. Preload only Atkinson Hyperlegible Next regular and Lobster Two.
 - Only use fonts under the SIL Open Font License. The repo is public, so any font file in it can be downloaded by anyone.
-- Erin's Canva fonts (Robolt Vintage, Vintage Rotter, Vintage Edge, Curve Retro, Harlow Solid, Bright) are not licensed for web use. Don't add them. Details in the project's `claude/fonts.md`.
+- Erin's Canva fonts (Robolt Vintage, Vintage Rotter, Vintage Edge, Curve Retro, Harlow Solid, Bright) are not licensed for web use. Don't add them.
 
 ### Design system
 
@@ -319,22 +319,22 @@ Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/
 - Shadows, tilts and frame colours are tokens in `tokens.css` (`--shadow-s`, `--shadow-m`, `--tilt-*`, `--banner-frame`, `--photo-frame`).
 
 **Reusable sections** (`src/sections/`, all available to Erin in the CMS unless marked). Build them from the V2 building blocks. Existing components (`Hero`, `ChookasBanner`, `SectionCards`, `Synopsis`) become or feed these sections. If a section's file name differs from the name below, update this list to match the code.
-- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and a taller crop for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge. The sign and the woman sit inside `--width-content` and are placed so they never cover the explosion screen at any width. The pictures are decoration (`alt=""`), not lazy-loaded.
+- `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and one for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge and up behind the menu, so the sign sits right under the menu with no blank space. **Tablets and computers:** sign on the left, woman on the right. Both sit inside `--width-content` and never cover the explosion screen. **Phones (Abby's mock-up, 10 Dec 2026):** the sign fills most of the hero, the woman stands in front of its bottom right corner without covering its words, three stars sit beside the top of the sign, and the explosion screen peeks out from behind the sign on the left. The pictures are decoration (`alt=""`), not lazy-loaded.
 - `IntroBanner` (currently `ChookasBanner`): tilted mint panel with "Chookas!" and its explanation, heading, short intro and optional illustration.
 - `SectionCards`: tilted section cards (illustration panel, plain label, theatre name). Home shows four: About, Products, People, Connect. In the CMS each card picks a page from a dropdown (reference field), plus its theatre name and illustration, so Erin can add cards for new pages.
 - `SplitTextImage`: heading and text beside a tilted framed image, on maroon.
 - `PageBanner`: tilted panel in the page's colour, `<h1>`, intro text and the page illustration breaking out of the frame. **Not a stackable block.** Every page except Home renders it first, from the page's own fields, so every page has exactly one `<h1>`.
-- `Directory`: choose which directory to show (Products or People), then a search box at the top, then listings grouped by category, inside a warm white panel with the stage rigging behind it (see "Stage rigging" below). No filter bar.
+- `Directory`: choose which directory to show (Products or People), then a search box inside the stage rigging at the top, then listings grouped by category, inside a warm white panel (see "Stage rigging" below). No filter bar.
 - `TextBlock`: plain content on any surface, for About, Connect, blog posts and anything Erin adds.
 - Footer: black curtain texture (the same texture sits behind every page), site logo, footer nav, copyright bar.
 
-**Stage rigging (V3, Dec 2026):** the Products and People panels have a theatre stage behind their content: a ceiling bar with lights across the top, and trusses, a costume rack, a wig head and crates across the bottom. It's one reusable component (`StageBackdrop`, with `ceiling` and `base` pictures), switched on with the `stage` option on `PageLayout`. Every page uses the shared pictures for now. Erin supplies all images, including any different stage art per page; each page can pass its own. The black curtain texture is the full-bleed page background behind the panel. The red curtain picture is gone.
-- Computers and big tablets (960px wide or more, at least 600px tall): the stage stays still while the listing cards scroll over it. It's a sticky layer inside the panel, not a fixed background (those break on iPhones). The layer starts at the top of the panel and stops at its bottom, so the costumes and crates line up with the panel's bottom edge and it never covers the footer. The ceiling is pinned to the top at full panel width. The bottom picture is cropped from its top, so any cropping takes the tops of the trusses.
-- Phones, short screens (under 600px tall) and `prefers-reduced-motion: reduce`: the stage scrolls with the page. The ceiling sits at the top of the panel and the costumes sit at the bottom, after the last listing.
-- Both pictures are decoration: `alt=""`, inside an `aria-hidden` wrapper, lazy-loaded.
-- Text never sits straight on the stage: category headings and the note under the listings have a solid panel-coloured patch behind them, and the cards are solid.
+**Stage rigging (V3, changed in V4 after Erin's feedback, Dec 2026):** the Products and People panels have theatre lights and rigging across the top. There is nothing at the bottom, and nothing stays still or sticks while the page scrolls. It's one reusable component (`StageBackdrop`), switched on with the `stage` option on `PageLayout`. It has an optional `base` picture for the bottom of the panel, which isn't used. Erin supplies all images. The black curtain texture is the full-bleed page background behind the panel.
+- The rigging picture is at the top of the panel, at full panel width, and scrolls with the page at every size.
+- **The search box sits in the empty space inside the rigging picture**, between the sandbags and the pulley, with no background of its own. It never touches the artwork. The measurements are in `PageLayout.astro`. If the picture changes, measure it again.
+- Phones: the picture is shown larger and centred, which crops off the sandbags and the pulley, so the empty space is at least 7rem tall and as wide as the content.
+- The picture is decoration: `alt=""`, inside an `aria-hidden` wrapper, lazy-loaded.
 - The panel is always at least one screen tall, so it doesn't collapse when a search hides most listings.
-- **Sticky search band** (directory pages and the blog index): the label, search box and result count sit in a solid band, in the panel's colour, that sticks to the top of the screen while the cards pass under it. It's compact (about 8.5rem, well under a quarter of a phone screen). On screens under 600px tall (for example 1280×720 at 200% zoom) it doesn't stick. `scroll-padding-top` leaves room for the band so a focused card or link is never hidden under it (WCAG 2.2, 2.4.11). Without JavaScript the search box stays hidden, as before.
+- **No sticky search band** (directory pages and the blog index): the search scrolls away with the page. Without JavaScript the search box stays hidden, as before.
 
 Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640px.
 
@@ -391,7 +391,7 @@ Erin can add, rename and reorder categories herself. Each category belongs to on
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `name` | text | yes | |
-| `summary` | text, max 40 words | yes | The "info" field. Plain language |
+| `summary` | text, max 40 words | no | The "info" field. Plain language. A listing without one shows no summary line and no gap |
 | `url` | text, must start with `https://` | no | Website, or social page if there's no website. Leave blank only if the service has no website. Every listing must have a `url` or a `phone`, or both: the build fails with a plain-English message naming the file if it has neither |
 | `category` | reference to a category | yes | Pages CMS reference field (dropdown with search) |
 | `phone` | text | no | Rendered as a `tel:` link |
@@ -407,7 +407,7 @@ The build must fail with a clear, plain-English message if a required field is m
 
 The two directory pages (Products, People) show every published listing, grouped under category headings in category order. A simple search box sits at the top of each page. No filters. Visitors scroll or search.
 
-**Listing card:** category tag (Atkinson small caps on a warm white chip), then the name as the heading and link with the external-site icon, then summary, then phone and email if present. The card itself is not a link (see section 5). If there is no `url`, the name is a plain heading (no link, no icon) and the phone number is a large, clear `tel:` link (digits only in the link). Search still finds these listings.
+**Listing card:** category tag (Atkinson small caps on a warm white chip), then the name as the heading and link with the external-site icon, then summary, phone and email if present. The card itself is not a link (see section 5). If there is no `url`, the name is a plain heading (no link, no icon) and the phone number is a large, clear `tel:` link (digits only in the link). Search still finds these listings.
 
 ### Directory search
 
@@ -495,12 +495,12 @@ Mostly text articles with some images.
 - **Blog index** (`/blog`): list of published posts, newest first, each with title (link), date and summary. If there are more than 20 posts, add simple numbered pages.
 - **Blog search** (kept by Abby, Dec 2026): a search box at the top of the blog index that searches post titles and summaries. Same privacy and accessibility rules as "Directory search" above: runs in the browser only, nothing sent, saved or added to the URL, visible label, results announced, works without JavaScript.
 - **Post page** (`/blog/<slug>`): title, date, optional image, body, and a "Back to all posts" link.
-- Sample posts are placeholders only. Remove them or mark them unpublished before go-live.
+- **Hidden from the menus until a post exists** (Dec 2026): Blog shows in the header and footer menus only when there's at least one published post, so it comes back by itself. `/blog/` always builds. The name "Blog" is set in one place, `src/navigation.ts`, because Erin may rename it.
 
 ### Contact (Connect page)
 
 - An "Email us" button: a normal `mailto:` link to Erin's site email itscancer@outlook.com (Erin may change it later).
-- A link to Instagram: @_its_cancer_ (https://www.instagram.com/_its_cancer_). No Facebook.
+- A link to the Facebook group, "Join our Facebook group": https://www.facebook.com/groups/454271693984348. No Instagram anywhere on the site (Erin, Dec 2026).
 - No phone numbers. No forms.
 - No privacy page needed: the site collects no personal information and sets no cookies.
 
@@ -514,7 +514,7 @@ Mostly text articles with some images.
 | About | The Program | Erin's story (`src/content/pages/about.md`) beside a tilted theatre photo |
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
-| Connect | Rehearsals | "Email us" mailto link and Instagram link |
+| Connect | Rehearsals | "Email us" mailto link and Facebook group link |
 | Blog | | Blog index and posts |
 
 ### Not included (Erin may add these herself after handover)
@@ -532,13 +532,7 @@ If donations are added later:
   - People: Additional Support; Unique End of Life Planning; Australia Wide Support; Emotional and Grief Support Phone Numbers
 - Products and People pages each have intro copy at the top of LINKS.odt.
 - **Images:** Erin may swap images during review. Treat these as content changes: new master files in `src/assets/`, processed as in section 5.
-- **Still needed from Erin (checked against the live site, 6 Dec 2026). Don't fill these in:**
-  - Summaries for 42 listings that show "[PLACEHOLDER: short description]".
-  - One-line summaries for the five phone lines (Lifeline, Beyond Blue, Griefline, MensLine Australia, Australia Counselling), which show "[PLACEHOLDER: one-line description from Erin]". Erin to confirm the Australia Counselling number (1300 855 148).
-  - People page intro (`src/pages/people.astro` shows "[PLACEHOLDER: one or two sentences introducing the People page]").
-  - Real blog posts. The four sample posts must be removed or unpublished before go-live.
-  - Confirm the spelling of "Widly Ready" against the business's own site. Don't change it until Erin confirms.
-  - State-by-state community group headings in DRAFT WORDING.odt (NSW, NT, QLD, TAS, VIC, WA, no links yet). They aren't on the site. Erin to send links (to add as a People category) or leave them for after handover.
+- **Still needed from Erin:** see `CONTENT-TODO.md` in the repo root. Don't fill these in.
 - **Still to build before handover (Abby, after the preview feedback round):** the CMS build for pages and navigation. Right now the main pages are `.astro` files in `src/pages/` and the nav is hard-coded in `src/navigation.ts`, so "Pages" and "Navigation" in section 7 describe the target, not the current code. Erin can't build pages or edit the menu in the CMS until this is done. When building it, move the current live text into the CMS content files. Don't rebuild from the old drafts, or Erin's feedback edits get lost.
 - **Also still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
 - **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).

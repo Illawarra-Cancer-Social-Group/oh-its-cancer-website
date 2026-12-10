@@ -3,7 +3,7 @@
   SiteNav: the main menu in the header, from the V2 mock-ups.
 
   Plain labels from src/navigation.ts in Lobster Two, with a small mustard
-  sparkle between them on wider screens. The page you're on is marked with
+  sparkle between them wherever they all fit on one line. The page you're on is marked with
   aria-current="page" (for screen readers) plus mint text and an underline
   (for everyone else), so it doesn't rely on colour alone.
 
@@ -11,7 +11,7 @@
 
   Props: none.
 */
-import { NAV_ITEMS } from '../navigation';
+import { MENU_ITEMS } from '../navigation';
 
 // "/products" and "/products/" are the same page. Blog posts count as "Blog".
 const normalise = (path: string) => (path.endsWith('/') ? path : `${path}/`);
@@ -20,9 +20,9 @@ const isCurrent = (href: string) => currentPath === href || (href === '/blog/' &
 ---
 
 <nav class="site-nav" aria-label="Main">
-  <ul class="site-nav__list">
+  <ul class:list={['site-nav__list', { 'site-nav__list--short': MENU_ITEMS.length <= 4 }]}>
     {
-      NAV_ITEMS.map((item) => (
+      MENU_ITEMS.map((item) => (
         <li class="site-nav__item">
           <a class="site-nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
             {item.label}
@@ -51,16 +51,45 @@ const isCurrent = (href: string) => currentPath === href || (href === '/blog/' &
     max-width: none;
   }
 
-  /* A four-point sparkle between items: decoration drawn with CSS, so screen readers skip it */
-  @media (min-width: 48rem) {
+  /* A four-point sparkle between items: decoration drawn with CSS, so screen readers skip it.
+     Hidden on screens too narrow to fit the menu on one line. */
+  .site-nav__item + .site-nav__item::before {
+    content: '';
+    display: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-inline: auto;
+    background-color: var(--colour-mustard);
+    mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z"/></svg>')
+      center / contain no-repeat;
+  }
+  @media (min-width: 24rem) {
+    .site-nav__list--short {
+      column-gap: 0;
+    }
+    .site-nav__list--short .site-nav__item + .site-nav__item {
+      flex-grow: 1;
+    }
+    .site-nav__list--short .site-nav__item + .site-nav__item::before {
+      display: block;
+    }
+  }
+  @media (min-width: 36rem) {
+    .site-nav__item + .site-nav__item {
+      flex-grow: 1;
+    }
     .site-nav__item + .site-nav__item::before {
-      content: '';
+      display: block;
+    }
+  }
+  @media (min-width: 48rem) {
+    .site-nav__list--short {
+      column-gap: var(--space-xs);
+    }
+    .site-nav__item + .site-nav__item::before {
       width: 0.9rem;
       height: 0.9rem;
       margin-inline: var(--space-xs);
-      background-color: var(--colour-mustard);
-      mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z"/></svg>')
-        center / contain no-repeat;
     }
   }
 
