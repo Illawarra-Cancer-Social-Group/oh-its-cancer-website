@@ -66,8 +66,11 @@ const tilts = [-2.5, 2, -1.5, 3];
     list-style: none;
   }
 
+  /* One or two cards on their own don't stretch across the page */
   .section-cards__list li {
-    max-width: none;
+    width: 100%;
+    max-width: 24rem;
+    justify-self: center;
   }
 
   /* A photo print: warm white card, coloured picture window, black text (18:1) */

@@ -13,7 +13,403 @@ media:
     output: /src/assets/blog
     rename: safe
 
+  - name: pages
+    label: Page pictures
+    input: src/assets/illustrations
+    output: /src/assets/illustrations
+    rename: safe
+
+# ---------- Reusable parts ----------
+components:
+  # A picture and its description, used by pages and sections
+  picture:
+    type: image
+    options:
+      media: pages
+      extensions: [png, jpg, jpeg, webp]
+
+  pictureAlt:
+    type: string
+    label: Picture description
+    description: "Needed if you add a picture. Say what it shows, in a short sentence, for people who can't see it. If the picture is only decoration, type: **decorative**"
+
+  hidden:
+    type: boolean
+    label: Hide this section
+    description: Tick to take this section off the page without deleting it.
+    default: false
+
+  # The colours that are safe to read text on (the same list is in src/colours.ts)
+  colour:
+    type: select
+    options:
+      values:
+        - { value: warm-white, label: Warm white }
+        - { value: mint, label: Mint }
+        - { value: butter, label: Butter }
+        - { value: pink, label: Pink }
+        - { value: green, label: Green }
+        - { value: black, label: Black }
+        - { value: maroon, label: Maroon }
+        - { value: night, label: Night }
+
+  sectionText:
+    type: rich-text
+    label: Text
+    description: No headings or pictures in here. Use the boxes for those, or add another section.
+    required: true
+    options:
+      media: false
+      switcher: false
+
+  # The sections Erin can stack on a page
+  sections:
+    type: block
+    label: Sections
+    description: The parts of the page, from top to bottom. Add one, then drag to change the order.
+    list:
+      collapsible:
+        collapsed: true
+    blocks:
+      - name: TextBlock
+        label: Text
+        fields:
+          - name: heading
+            label: Heading (optional)
+            type: string
+            options: { maxlength: 60 }
+          - name: text
+            component: sectionText
+          - name: surface
+            component: colour
+            label: Background colour
+            default: warm-white
+          - name: style
+            label: Look
+            description: "**Plain** is a small heading with text. **Theatre** is a big script heading with popcorn, like the Synopsis on the Home page. The boxes below are only for Theatre."
+            type: select
+            default: plain
+            options:
+              values:
+                - { value: plain, label: Plain }
+                - { value: theatre, label: Theatre }
+          - name: subheading
+            label: Line under the heading (Theatre only)
+            description: Say what the section is in plain words, e.g. Why we built this
+            type: string
+            options: { maxlength: 60 }
+          - name: signOff
+            label: Sign-off (Theatre only)
+            description: A short word at the end in script, e.g. Chookas!
+            type: string
+            options: { maxlength: 20 }
+          - name: image
+            component: picture
+            label: Picture (Theatre only)
+          - name: imageAlt
+            component: pictureAlt
+          - name: hidden
+            component: hidden
+
+      - name: SplitTextImage
+        label: Text and picture
+        fields:
+          - name: heading
+            label: Heading (optional)
+            type: string
+            options: { maxlength: 60 }
+          - name: text
+            component: sectionText
+          - name: image
+            component: picture
+            label: Picture
+            required: true
+          - name: imageAlt
+            component: pictureAlt
+            required: true
+          - name: imageSide
+            label: Picture side
+            type: select
+            default: right
+            options:
+              values:
+                - { value: right, label: Right }
+                - { value: left, label: Left }
+          - name: surface
+            component: colour
+            label: Background colour
+            default: maroon
+          - name: hidden
+            component: hidden
+
+      - name: SectionCards
+        label: Cards to other pages
+        fields:
+          - name: cards
+            label: Pages
+            description: Pick a page for each card. The card uses that page's menu name, theatre name, colour and picture. An unpublished page's card stays hidden until you publish it.
+            type: reference
+            required: true
+            list: { min: 1 }
+            options:
+              collection: pages
+              search: title
+              value: "{path}"
+              label: "{fields.title}"
+          - name: hidden
+            component: hidden
+
+      - name: LinkCards
+        label: Cards with buttons
+        fields:
+          - name: cards
+            label: Cards
+            type: object
+            required: true
+            list:
+              min: 1
+              collapsible:
+                summary: "{fields.heading}"
+            fields:
+              - name: heading
+                label: Heading
+                type: string
+                required: true
+              - name: button
+                label: Words on the button
+                description: Say where it goes, e.g. Join our Facebook group
+                type: string
+                required: true
+              - name: link
+                label: Link
+                description: "For a website, start with **https://**. For an email address, start with **mailto:** with no space after it, e.g. mailto:name@example.com"
+                type: string
+                required: true
+                pattern:
+                  regex: "^(https://\\S+|mailto:[^@\\s]+@[^@\\s]+)$"
+                  message: "Start with https:// for a website, or mailto: for an email address, with no spaces."
+          - name: hidden
+            component: hidden
+
+      - name: Directory
+        label: Directory of listings
+        fields:
+          - name: directory
+            label: Which listings
+            description: Shows the listings with a search box. Works best as the first section on the page.
+            type: select
+            required: true
+            options:
+              values:
+                - { value: products, label: Products }
+                - { value: people, label: People }
+          - name: hidden
+            component: hidden
+
+      - name: IntroBanner
+        label: Welcome banner
+        fields:
+          - name: word
+            label: Big script word (optional)
+            description: One short word, e.g. Chookas!
+            type: string
+            options: { maxlength: 20 }
+          - name: wordMeaning
+            label: What the word means
+            description: Needed if the word is slang, so everyone understands it.
+            type: string
+            options: { maxlength: 80 }
+          - name: heading
+            label: Heading
+            type: string
+            required: true
+          - name: text
+            label: Text
+            type: text
+            required: true
+          - name: illustration
+            component: picture
+            label: Picture (optional)
+          - name: illustrationAlt
+            component: pictureAlt
+          - name: surface
+            component: colour
+            label: Banner colour
+            default: mint
+          - name: hidden
+            component: hidden
+
 content:
+  # ---------- Home page ----------
+  # Kept apart from the other pages, so it can't be deleted, hidden or moved by
+  # accident. The hidden fields keep their values when Erin saves.
+  - name: home
+    label: Home page
+    type: file
+    path: src/content/pages/index.yml
+    format: yaml
+    operations: false
+    fields:
+      - { name: title, type: string, hidden: true }
+      - { name: slug, type: string, hidden: true }
+      - { name: colour, type: string, hidden: true }
+      - { name: published, type: boolean, hidden: true }
+
+      - name: sections
+        component: sections
+        description: The parts of the page under the big sign, from top to bottom. Add one, then drag to change the order.
+
+      - name: description
+        label: Description for search engines
+        description: One sentence people see in Google results. 160 characters or fewer.
+        type: text
+        required: true
+        options: { maxlength: 160 }
+
+  # ---------- Pages ----------
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    format: yaml
+    filename: "{primary}.yml"
+    exclude: [index.yml]
+    operations:
+      rename: false # the menu and the cards find a page by its file name
+    view:
+      fields: [title, slug, published]
+      primary: title
+      sort: [title]
+      default:
+        sort: title
+        order: asc
+    fields:
+      - name: title
+        label: Page name
+        description: A plain name, e.g. Events. Shown in the browser tab, and in the banner unless you fill in a banner heading. Don't use a name another page already has.
+        type: string
+        required: true
+        options: { maxlength: 40 }
+
+      - name: published
+        label: Published
+        description: Untick to keep this page off the site while you work on it.
+        type: boolean
+        default: false
+
+      - name: slug
+        label: Web address
+        description: "The end of the page's address, e.g. **about** makes /about. Lowercase letters, numbers and hyphens only. Changing this after the page is live breaks any links to it from other sites."
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: "Use lowercase letters, numbers and hyphens only, e.g. my-new-page"
+
+      - name: sections
+        component: sections
+
+      - name: colour
+        component: colour
+        label: Page colour
+        description: The colour of the banner, and of this page's card on the Home page.
+        required: true
+        default: mint
+
+      - name: theatreName
+        label: Theatre name (optional)
+        description: e.g. Costuming. Shown small in the banner and on the page's card.
+        type: string
+        options: { maxlength: 30 }
+
+      - name: intro
+        label: Banner text (optional)
+        description: One or two sentences under the heading. 60 words or fewer.
+        type: text
+
+      - name: illustration
+        component: picture
+        label: Banner picture (optional)
+        description: Pokes out of the banner, and shows on the page's card. Works best with a see-through background (PNG).
+
+      - name: illustrationAlt
+        component: pictureAlt
+
+      - name: bannerSide
+        label: Banner picture side
+        type: select
+        default: right
+        options:
+          values:
+            - { value: right, label: Right }
+            - { value: left, label: Left }
+
+      - name: bannerTitle
+        label: Banner heading (optional)
+        description: Only if the big heading should be different from the page name, e.g. Connect with us
+        type: string
+        options: { maxlength: 40 }
+
+      - name: bannerEyebrow
+        label: Small line above the heading (optional)
+        description: Leave blank to show the theatre name.
+        type: string
+        options: { maxlength: 30 }
+
+      - name: panel
+        label: Panel colour
+        description: The big box under the banner. A page with a directory is always warm white.
+        type: select
+        default: warm-white
+        options:
+          values:
+            - { value: warm-white, label: Warm white }
+            - { value: butter, label: Butter }
+            - { value: maroon, label: Maroon }
+
+      - name: description
+        label: Description for search engines
+        description: One sentence people see in Google results. 160 characters or fewer.
+        type: text
+        required: true
+        options: { maxlength: 160 }
+
+  # ---------- Menu ----------
+  - name: navigation
+    label: Menu
+    type: file
+    path: src/content/settings/navigation.yml
+    format: yaml
+    operations: false
+    fields:
+      - name: links
+        label: Menu links
+        description: Drag to change the order. Keep labels short and plain (one or two words). Use the page's plain name, not its theatre name. Seven links at most.
+        type: object
+        required: true
+        list:
+          max: 7
+          collapsible:
+            summary: "{fields.label}"
+        fields:
+          - name: label
+            label: Label
+            description: The words in the menu. 20 characters or fewer.
+            type: string
+            required: true
+            options: { maxlength: 20 }
+
+          - name: page
+            label: Page
+            description: A page that isn't published stays out of the menu until you publish it.
+            type: reference
+            required: true
+            options:
+              collection: pages
+              search: title
+              value: "{path}"
+              label: "{fields.title}"
+
   # ---------- Categories ----------
   - name: categories
     label: Categories
@@ -198,34 +594,3 @@ content:
         description: Shown in the copyright line at the bottom of every page.
         type: string
         required: true
-
-      - name: email
-        label: Contact email
-        description: Used by the "Send email" button on the Connect page.
-        type: string
-        required: true
-
-      - name: facebook
-        label: Facebook group web address
-        description: The full address, starting with https://. Leave blank to hide the Facebook box on the Connect page.
-        type: string
-
-  # ---------- Page text ----------
-  - name: pages
-    label: Page text
-    type: collection
-    path: src/content/pages
-    format: yaml-frontmatter
-    view:
-      fields: [title]
-      primary: title
-    fields:
-      - name: title
-        label: Which text this is
-        description: Only a label for you. It doesn't show on the site.
-        type: string
-        required: true
-
-      - name: body
-        label: Text
-        type: rich-text

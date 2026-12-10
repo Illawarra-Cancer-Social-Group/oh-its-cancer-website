@@ -185,7 +185,7 @@ const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', qu
       padding-block: var(--space-l) var(--space-m);
     }
     .site-header--home :global(.site-nav) {
-      flex: none;
+      flex: 0 1 auto; /* as wide as it needs, but a long menu still wraps */
     }
   }
 

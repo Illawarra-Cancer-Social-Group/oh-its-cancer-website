@@ -41,6 +41,8 @@ interface Props {
 const { heading, text, surface, word, wordMeaning, illustration, illustrationAlt = '' } = Astro.props;
 // Only the car makes smoke
 const hasSmoke = illustration?.src === cadillac.src;
+// Letters that hang below the line would touch the explanation under them
+const hangs = /[gjpqy]/.test(word ?? '');
 ---
 
 <div class="chookas">
@@ -56,7 +58,7 @@ const hasSmoke = illustration?.src === cadillac.src;
           {word && (
             <p class="chookas__word">
               {word}
-              {wordMeaning && <span class="chookas__meaning">{wordMeaning}</span>}
+              {wordMeaning && <span class:list={['chookas__meaning', { 'chookas__meaning--lower': hangs }]}>{wordMeaning}</span>}
             </p>
           )}
           {illustration && (
@@ -125,6 +127,10 @@ const hasSmoke = illustration?.src === cadillac.src;
     color: var(--surface-text);
     text-shadow: none;
     transform: translateX(15%);
+  }
+
+  .chookas__meaning--lower {
+    margin-block-start: var(--space-l);
   }
 
   .chookas__ride {

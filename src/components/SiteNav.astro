@@ -7,7 +7,8 @@
   aria-current="page" (for screen readers) plus mint text and an underline
   (for everyone else), so it doesn't rely on colour alone.
 
-  On phones the items wrap onto two lines. No JavaScript, no hidden menu.
+  On phones the items wrap onto two lines. A long menu (up to seven links of 20
+  characters) wraps at any width, without the sparkles. No JavaScript, no hidden menu.
 
   Props: none.
 */
@@ -16,11 +17,13 @@ import { MENU } from '../site-pages';
 // "/products" and "/products/" are the same page. Blog posts count as "Blog".
 const normalise = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 const currentPath = normalise(Astro.url.pathname);
+// Too long to fit on one line on most screens
+const isLong = MENU.length > 5 || MENU.map((item) => item.label).join('').length > 45;
 const isCurrent = (href: string) => currentPath === href || (href === '/blog/' && currentPath.startsWith('/blog/'));
 ---
 
 <nav class="site-nav" aria-label="Main">
-  <ul class:list={['site-nav__list', { 'site-nav__list--short': MENU.length <= 4 }]}>
+  <ul class:list={['site-nav__list', { 'site-nav__list--short': MENU.length <= 4 && !isLong, 'site-nav__list--long': isLong }]}>
     {
       MENU.map((item) => (
         <li class="site-nav__item">
@@ -91,6 +94,13 @@ const isCurrent = (href: string) => currentPath === href || (href === '/blog/' &
       height: 0.9rem;
       margin-inline: var(--space-xs);
     }
+  }
+
+  .site-nav__list--long .site-nav__item + .site-nav__item {
+    flex-grow: 0;
+  }
+  .site-nav__list--long .site-nav__item + .site-nav__item::before {
+    display: none;
   }
 
   /* Warm white on the dark curtain or night sky: approved pair */

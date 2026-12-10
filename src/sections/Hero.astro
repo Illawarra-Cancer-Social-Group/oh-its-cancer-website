@@ -91,6 +91,15 @@ const mobile = await makeSet(mobileBg, [1100, 1600, 2215]);
     clip-path: inset(-100vh 0 0);
   }
 
+  /* Behind a very long menu on a phone, the picture can't reach the top of the page. Black
+     carries on from the night sky, so there's no hard edge. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -100vh 0 0;
+    background-color: var(--colour-black);
+  }
+
   /* The drive-in picture stands on the bottom of the hero and runs past both sides.
      In the phone picture the screen starts 26.6% across. It's placed so the screen
      starts near the left edge of the window. Never so small that it leaves a gap
