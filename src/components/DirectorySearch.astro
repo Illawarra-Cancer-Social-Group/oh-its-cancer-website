@@ -27,8 +27,8 @@ const { label, noun, plural, id = 'search' } = Astro.props;
 ---
 
 <div data-search>
-  <div class="search" role="search" aria-labelledby={`${id}-label`} data-search-box data-noun={noun} data-plural={plural} hidden>
-    <div class="search__fields">
+  <div class="search-space">
+    <div class="search" role="search" aria-labelledby={`${id}-label`} data-search-box data-noun={noun} data-plural={plural} hidden>
       <label class="search__label" id={`${id}-label`} for={`${id}-input`}>{label}</label>
       <input class="text-input" id={`${id}-input`} type="search" autocomplete="off" />
       <p class="search__count" aria-live="polite" data-search-count></p>
@@ -48,39 +48,26 @@ const { label, noun, plural, id = 'search' } = Astro.props;
 </script>
 
 <style>
-  /* The search sits in a solid band that sticks to the top of the screen while the
-     listings scroll under it. It matches the panel colour (set by PageLayout), so
-     black text on it is the same approved pair as the panel. The band bleeds out to the
-     panel's edges so nothing shows beside it. On short screens (under 600px tall,
-     such as a phone on its side or a zoomed-in window) it doesn't stick, so it
-     never takes over the screen. The box is hidden without JavaScript. */
+  /* On Products and People the search sits in the empty space inside the theatre
+     rigging. PageLayout.astro sets where that space is (--search-space-...), measured
+     from the picture. On the blog there's no rigging, so those aren't set and the search
+     is just a normal block. Text is black on the panel colour: an approved pair. */
+  .search-space {
+    display: grid;
+    align-content: center;
+    width: var(--search-space-width, 100%);
+    min-height: var(--search-space-height, 0px);
+    margin-inline-start: var(--search-space-left, 0px);
+    margin-block-end: var(--space-xl);
+  }
+
   .search {
-    margin: 0 calc(var(--panel-pad, 0px) * -1) var(--space-xl);
-    padding: var(--space-xs) var(--panel-pad, 0px) var(--space-xs);
-    background-color: var(--panel-bg, var(--colour-warm-white));
-  }
-
-  @media (min-height: 600px) {
-    .search {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-
-    /* When Tab (or a link) scrolls something into view, leave room for the band so
-       the focused item is never hidden under it (WCAG 2.2, 2.4.11) */
-    :global(html:has([data-search-box]:not([hidden]))) {
-      scroll-padding-top: 9.5rem;
-    }
-  }
-
-  /* The label, box and count stay compact so the band is only about 7.5rem tall */
-  .search__fields {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
+    width: 100%;
     max-width: 46rem;
-    margin: 0 auto;
+    margin-inline: auto;
   }
 
   .search__label {
@@ -100,8 +87,6 @@ const { label, noun, plural, id = 'search' } = Astro.props;
     align-items: center;
     gap: var(--space-s);
     margin-block-end: var(--space-xl);
-    padding: var(--space-s);
-    background-color: var(--panel-bg, var(--colour-warm-white));
     text-align: center;
     font-weight: 700;
   }
