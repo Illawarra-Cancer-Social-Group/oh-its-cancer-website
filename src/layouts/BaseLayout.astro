@@ -15,7 +15,7 @@
                  the hero picture and the header logo is left out, because the
                  big marquee sign is the logo there.
 
-  Inner pages (About us, Products, People, Connect, Blog) use PageLayout,
+  Every page except Home uses PageLayout,
   which wraps this layout and adds the banner and content panel.
 */
 import '../styles/global.css';
@@ -24,7 +24,7 @@ import SkipLink from '../components/SkipLink.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteLogo from '../components/SiteLogo.astro';
 import Starburst from '../components/Starburst.astro';
-import { MENU_ITEMS } from '../navigation';
+import { MENU } from '../site-pages';
 import site from '../data/site.json';
 import curtain from '../assets/backgrounds/curtain.jpg';
 
@@ -88,7 +88,7 @@ const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', qu
         <nav class="site-footer__nav" aria-label="Footer">
           <ul>
             {
-              MENU_ITEMS.map((item) => (
+              MENU.map((item) => (
                 <li>
                   <a href={item.href}>{item.label}</a>
                 </li>
@@ -185,7 +185,7 @@ const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', qu
       padding-block: var(--space-l) var(--space-m);
     }
     .site-header--home :global(.site-nav) {
-      flex: none;
+      flex: 0 1 auto; /* as wide as it needs, but a long menu still wraps */
     }
   }
 

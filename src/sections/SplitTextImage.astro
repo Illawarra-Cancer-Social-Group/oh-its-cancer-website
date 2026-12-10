@@ -1,0 +1,103 @@
+---
+/*
+  SplitTextImage: text beside a tilted photo with two starbursts (V2 mock-up),
+  as on the About us page.
+
+  Background and text colours come from PageSections.astro.
+
+  Props (filled in from the page's file in src/content/pages/):
+    id         (required) Something unique on the page.
+    text       (required) The text, already turned into HTML (content.config.ts).
+    image      (required) The photo.
+    imageAlt   (optional) What it shows. Blank if it's only decoration.
+    imageSide  (required) Which side the photo is on: "right" or "left".
+    heading    (optional)
+*/
+import type { ImageMetadata } from 'astro';
+import TiltedPhoto from '../components/TiltedPhoto.astro';
+import Starburst from '../components/Starburst.astro';
+
+interface Props {
+  id: string;
+  text: string;
+  image: ImageMetadata;
+  imageAlt?: string;
+  imageSide: 'left' | 'right';
+  heading?: string;
+}
+
+const { id, text, image, imageAlt = '', imageSide, heading } = Astro.props;
+const headingId = heading ? `${id}-heading` : undefined;
+---
+
+<section class:list={['split', `split--${imageSide}`]} aria-labelledby={headingId}>
+  <div class="split__text">
+    {heading && <h2 id={headingId} class="display-heading split__heading">{heading}</h2>}
+    <Fragment set:html={text} />
+  </div>
+
+  <div class="split__photo">
+    <Starburst shape="atomic" class="split__star split__star--pink" />
+    <Starburst shape="atomic" class="split__star split__star--mustard" />
+    <TiltedPhoto src={image} alt={imageAlt} tilt={imageSide === 'left' ? -5 : 5} />
+  </div>
+</section>
+
+<style>
+  .split {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+
+  .split__text :global(p) {
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  }
+
+  .split__heading {
+    margin-block-end: var(--space-l);
+    font-size: var(--text-display-s);
+  }
+
+  .split__photo {
+    position: relative;
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .split__star {
+    position: absolute;
+    z-index: 1;
+  }
+  .split__star--pink {
+    width: 5.5rem;
+    top: -4.5rem;
+    right: 20%;
+    color: var(--colour-pink);
+  }
+  .split__star--mustard {
+    width: 3.5rem;
+    top: -1rem;
+    left: -2.5rem;
+    color: var(--colour-mustard);
+  }
+
+  @media (min-width: 48rem) {
+    .split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    }
+    .split--left {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    }
+    .split__photo {
+      margin-block-start: var(--space-xl);
+      margin-inline-end: clamp(-6rem, -5vw, -2rem);
+    }
+    /* Photo on the left: the text still comes first for screen readers and on phones */
+    .split--left .split__photo {
+      order: -1;
+      margin-inline: clamp(-6rem, -5vw, -2rem) auto;
+    }
+  }
+</style>

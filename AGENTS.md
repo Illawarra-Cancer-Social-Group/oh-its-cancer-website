@@ -82,10 +82,13 @@ Keep the dependency list short. Every package is something Erin may one day have
 
 ```
 src/
-  components/      Small reusable pieces (SiteLogo, SiteNav, ListingCard, PageBanner, SlantedPanel, TiltedPhoto, Starburst, DirectorySearch)
+  components/      Small reusable pieces (SiteLogo, SiteNav, ListingCard, PageBanner, SlantedPanel, TiltedPhoto, Starburst, DirectorySearch).
+                   PageSections shows the sections Erin stacked on a page
   sections/        Page sections Erin can stack in the CMS (see "Design system" in section 6)
   layouts/         BaseLayout.astro: head, skip link, header, main, footer. PageLayout: banner + framed panel
-  pages/           Routes. [...slug].astro builds every page in content/pages
+  pages/           Routes. [...slug].astro builds every page in content/pages. blog/[slug].astro builds each post
+  site-pages.ts    Reads the pages and menu, and checks them against each other
+  colours.ts       The colours Erin can pick, and which are dark or light
   scripts/
     directory-search.js   The directory search. With the blog search, the site's only JavaScript
   content/
@@ -95,6 +98,7 @@ src/
     settings/
       navigation.yml   The nav links, edited in the CMS (see "Navigation" in section 7)
     blog/          One file per blog post
+  data/site.json   Organisation name, edited in the CMS
 .pages.yml         Pages CMS configuration (fields Erin sees)
   styles/
     tokens.css     Colours, type, spacing, layout widths, shadows, tilts. The only place colours and fonts are defined
@@ -111,7 +115,7 @@ Rules:
 - One component per file. Name files for what they are, not how they look.
 - Comment the top of every component in plain English: what it's for and what props it takes.
 - Erin builds new pages herself in the CMS from the existing sections. No code change needed.
-- If a new section type is needed, add it to `src/sections/`, register it as a block in `.pages.yml` and in the content schema, and add it to the section colour tests if it has the `surface` option.
+- If a new section type is needed, follow the steps in `src/sections/README.md`.
 
 ---
 
@@ -192,6 +196,18 @@ Rules:
 Master files can be any file size. Visitors only download the processed versions.
 
 To find a display width from the mock-ups: artboards are 1336px wide, so an image's width on the artboard is close to its real display width. Double it for the master.
+
+**Replacing the hero and stage art**
+
+These pictures stay in the code, not in CMS fields. Put the new file in the same place with the same name, at the same size and shape:
+
+| Picture | Size | What the new art must do |
+|---|---|---|
+| Sign: `src/assets/home/marquee-sign.png` | 2626 × 2396, transparent PNG | Stand on the bottom edge of the picture. Leave the same empty edges (5% on the left, 6% on the right): on phones this puts the sign about 8% in from the left of the screen. Stay inside the current outline, so it never covers the explosion screen. The lettering is the page's `<h1>`, so new words also need new alt text in `src/sections/Hero.astro` |
+| Woman: `src/assets/home/hero-woman.webp` | 2450 × 2568, transparent | Both shoulders in the picture, cut off at the bottom edge. Clear of the sign's lettering once it's on the page |
+| Rigging: `src/assets/stage/stage-ceiling.webp` | 1881 × 729, transparent | Nothing below 59% of the height between 15.5% and 88% across. The search box sits there |
+
+The hero backgrounds (`hero-bg-desktop.jpg` and `hero-bg-mobile.jpg`) are finished pictures with the explosion screen in a fixed spot. Changing them means measuring the screen again and updating the numbers in `src/sections/Hero.astro`, so that's a code change.
 
 ### Cognitive load
 - Plain language. Short sentences and paragraphs.
@@ -318,14 +334,15 @@ Older reference: the "Oh It's Cancer design system" artifact (https://claude.ai/
 - CSS classes in `global.css`: `.display-heading`, `.eyebrow`, `.caps-label`, `.box-card` (set `--card-colour`), `.pill-button`, `.text-input`.
 - Shadows, tilts and frame colours are tokens in `tokens.css` (`--shadow-s`, `--shadow-m`, `--tilt-*`, `--banner-frame`, `--photo-frame`).
 
-**Reusable sections** (`src/sections/`, all available to Erin in the CMS unless marked). Build them from the V2 building blocks. Existing components (`Hero`, `ChookasBanner`, `SectionCards`, `Synopsis`) become or feed these sections. If a section's file name differs from the name below, update this list to match the code.
+**Reusable sections** (`src/sections/`, all available to Erin in the CMS unless marked). Build them from the V2 building blocks. If a section's file name differs from the name below, update this list to match the code.
 - `Hero`: drive-in scene, marquee sign, shocked woman. Home only, not in the CMS. The background is two finished composite pictures (stars, trees, cars and the movie screen with the explosion): a wide one for tablets and computers and one for phones, where the screen sits further left. The browser picks one at the same width where the hero switches to its phone layout (48rem). The pictures run edge to edge and up behind the menu, so the sign sits right under the menu with no blank space. **Tablets and computers:** sign on the left, woman on the right. Both sit inside `--width-content` and never cover the explosion screen. **Phones (Abby's mock-up, 10 Dec 2026):** the sign fills most of the hero, the woman stands in front of its bottom right corner without covering its words, three stars sit beside the top of the sign, and the explosion screen peeks out from behind the sign on the left. The pictures are decoration (`alt=""`), not lazy-loaded.
-- `IntroBanner` (currently `ChookasBanner`): tilted mint panel with "Chookas!" and its explanation, heading, short intro and optional illustration.
-- `SectionCards`: tilted section cards (illustration panel, plain label, theatre name). Home shows four: About, Products, People, Connect. In the CMS each card picks a page from a dropdown (reference field), plus its theatre name and illustration, so Erin can add cards for new pages.
-- `SplitTextImage`: heading and text beside a tilted framed image, on maroon.
+- `IntroBanner`: tilted panel (mint unless Erin picks another colour) with a big script word such as "Chookas!" and its explanation, heading, short intro and optional illustration.
+- `SectionCards`: tilted section cards (illustration panel, plain label, theatre name). Home shows four: About, Products, People, Connect. In the CMS each card is a page picked from a dropdown. The card's menu name, theatre name, colour and illustration come from that page.
+- `SplitTextImage`: heading and text beside a tilted framed image, on maroon unless Erin picks another colour.
 - `PageBanner`: tilted panel in the page's colour, `<h1>`, intro text and the page illustration breaking out of the frame. **Not a stackable block.** Every page except Home renders it first, from the page's own fields, so every page has exactly one `<h1>`.
-- `Directory`: choose which directory to show (Products or People), then a search box inside the stage rigging at the top, then listings grouped by category, inside a warm white panel (see "Stage rigging" below). No filter bar.
-- `TextBlock`: plain content on any surface, for About, Connect, blog posts and anything Erin adds.
+- `Directory` (`src/components/DirectoryList.astro`): choose which directory to show (Products or People), then a search box inside the stage rigging at the top, then listings grouped by category, inside a warm white panel (see "Stage rigging" below). No filter bar.
+- `TextBlock`: text on any surface. Two looks: `plain` (a small heading and text) and `theatre` (a big script heading with popcorn, like the Synopsis).
+- `LinkCards`: cards with a heading and a button to a website or an email address. Connect uses it.
 - Footer: black curtain texture (the same texture sits behind every page), site logo, footer nav, copyright bar.
 
 **Stage rigging (V3, changed in V4 after Erin's feedback, Dec 2026):** the Products and People panels have theatre lights and rigging across the top. There is nothing at the bottom, and nothing stays still or sticks while the page scrolls. It's one reusable component (`StageBackdrop`), switched on with the `stage` option on `PageLayout`. It has an optional `base` picture for the bottom of the panel, which isn't used. Erin supplies all images. The black curtain texture is the full-bleed page background behind the panel.
@@ -354,7 +371,7 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 - Field name `surface`, a select in `.pages.yml` and an enum in `src/content.config.ts`. Each value maps to one surface class (`.oic-surface-<name>`) in the component CSS.
 - Sections with the option: `IntroBanner`, `TextBlock`, `SplitTextImage`. Each defaults to its designed colour (`IntroBanner` mint, `TextBlock` warm white, `SplitTextImage` maroon).
 - `PageBanner` takes its colour from the page's `colour` field, using the same list.
-- Sections without it: `Hero`, `SectionCards`, `Directory` (always warm white) and the footer.
+- Sections without it: `Hero`, `SectionCards` (always on black), `Directory` and `LinkCards` (always on warm white) and the footer.
 - Red is not an option: mustard headings fail on it.
 - Anything inside a section that sets its own colours (buttons, cards, framed images) must still pass on every surface it can sit on. Tests render each section on each allowed surface.
 - Adding a colour to the list means checking it against the approved pairs first and adding it to this table.
@@ -439,32 +456,50 @@ Decided Dec 2026: simple search on the two directory pages only. No filters, no 
 
 ### Pages (`src/content/pages/`)
 
-Decided Dec 2026: Erin builds pages herself in the CMS by stacking the existing sections. This is how About, Products, People and Connect are built too, so new pages work exactly like the launch pages.
+Erin builds pages herself in the CMS by stacking sections. Every launch page is built this way too. One file per page, built by `src/pages/[...slug].astro`.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `title` | text, max 40 characters | yes | Plain label. The page's `<h1>` and browser tab title |
-| `theatreName` | text, max 30 characters | no | Theatre name shown in the banner. If set, the `<h1>` reads "Title: Theatre name" (see "Cognitive load" in section 5) |
+| `title` | text, max 40 characters | yes | Plain name. The browser tab title, and the page's `<h1>` unless `bannerTitle` is set |
 | `slug` | text | yes | The page address, for example `about` makes `/about`. Lowercase letters, numbers and hyphens only |
 | `description` | text, max 160 characters | yes | Search engine description |
-| `colour` | select (section colours list, section 6) | yes | Banner colour |
-| `intro` | text, max 60 words | no | Banner intro text |
-| `illustration` | image | no | Banner illustration. Saves to `src/assets/` |
-| `illustrationAlt` | text | yes if `illustration` is set | Usually `""` (decorative) |
-| `sections` | Pages CMS block field, list | no | The stackable sections: `IntroBanner`, `TextBlock`, `SplitTextImage`, `SectionCards`, `Directory` |
-| `published` | true/false | yes | Unpublished pages never build. Lets Erin draft a page before it goes live |
+| `colour` | select (section colours list, section 6) | yes | Colour of the banner and of the page's card on Home |
+| `theatreName` | text, max 30 characters | no | Small line above the banner heading, and on the page's card |
+| `bannerTitle` | text, max 40 characters | no | The `<h1>`, when it should differ from `title` (for example "Connect with us" on the page called Connect) |
+| `bannerEyebrow` | text, max 30 characters | no | The small line above the heading, when it should differ from `theatreName` |
+| `intro` | text, max 60 words | no | Banner text |
+| `illustration` | image | no | Banner and card picture. Saves to `src/assets/illustrations/` |
+| `illustrationAlt` | text | yes if `illustration` is set | Type `decorative` for a picture that's only decoration |
+| `bannerSide` | select: right, left | no | Which side the banner picture sits. Default right |
+| `panel` | select: warm-white, butter, maroon | no | Colour of the big box under the banner. Default warm white. A page with a directory is always warm white |
+| `sections` | list of sections | no | See the next table |
+| `published` | true/false | yes | Unpublished pages never build. New pages start unpublished |
 
-- **Home** is a page entry too (slug `index`). Its hero is fixed and not editable; everything after the hero comes from its `sections`. Home has no `PageBanner`.
-- **Blog index** has a page entry (slug `blog`) for its banner. The post list renders after its sections.
-- **Reserved slugs** (build fails with a plain-English message if used by a new page): `admin`, `fonts`, `404`, and any slug already in use. `blog` and `index` are taken by the Blog index and Home.
-- The build fails with a plain-English message if a slug is invalid or duplicated, or a required field is missing. Cloudflare keeps the last working version live.
+**The six sections.** Each also has a "Hide this section" tick (`hidden`).
+
+| Section | Name in the CMS | Options |
+|---|---|---|
+| `TextBlock` | Text | `heading`, `text`, `surface`, `style` (plain or theatre). Theatre only: `subheading`, `signOff`, `image`, `imageAlt` |
+| `SplitTextImage` | Text and picture | `heading`, `text`, `image`, `imageAlt`, `imageSide`, `surface` |
+| `SectionCards` | Cards to other pages | `cards`: the pages to show |
+| `LinkCards` | Cards with buttons | `cards`, each with `heading`, `button` and `link` (`https://` or `mailto:`) |
+| `Directory` | Directory of listings | `directory`: products or people |
+| `IntroBanner` | Welcome banner | `word`, `wordMeaning`, `heading`, `text`, `illustration`, `illustrationAlt`, `surface` |
+
+- **Picture descriptions:** a picture with a blank description stops the build, so one is never forgotten by accident. Typing `decorative` gives it an empty `alt`.
+- **Section text** can't have headings or pictures inside it: the build stops and says so. Use the section's own heading and picture fields.
+- **Home** (`index.yml`) has its own form in the CMS, so it can't be deleted, hidden or moved by accident. Its hero is fixed; everything after the hero comes from its `sections`. Home has no banner.
+- **Blog index** (`blog.yml`): the post list shows after its sections. The blog's name lives in the CMS: the page's `title` and its label in the menu. If this page is unpublished, no posts build either.
+- **Reserved slugs:** `admin`, `fonts`, `404`, `index` (Home), `blog` (the Blog page) and any slug already in use.
+- **The build stops with a plain-English message naming the file** if a required field is missing, a slug is wrong, reserved or used twice, a card points to a missing page, or the same directory is on a page twice. Cloudflare keeps the last working version live. Rules for one file are in `src/content.config.ts`; rules that compare files are in `src/site-pages.ts`.
+- **Files can't be renamed in the CMS**, because the menu and cards find a page by its file name. Changing a page's title or slug is fine. Before deleting a page, delete its menu link and any card to it.
 - CMS help text on `slug`: "Changing this after the page is live breaks any links to it from other sites."
-- `Directory` blocks have a `directory` select (Products or People). Adding a third directory needs a code change (the category `section` select and the content schema).
+- A third directory needs a code change (the category `section` select and the content schema).
 - Pages sit at the top level (`/about`, `/new-page`). No sub-pages or nested addresses.
 
 ### Navigation (`src/content/settings/navigation.yml`)
 
-Decided Dec 2026: Erin edits the nav in the CMS. One list is used for both the header nav and the footer nav. Home is reached through the site logo, so it isn't in the list.
+Erin edits this in the CMS, under "Menu". One list is used for both the header nav and the footer nav. Home is reached through the site logo, so it isn't in the list.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -473,9 +508,9 @@ Decided Dec 2026: Erin edits the nav in the CMS. One list is used for both the h
 | `links[].page` | reference to a page | yes | Dropdown of pages, so Erin never types an address |
 
 - CMS help text: "Keep labels short and plain (one or two words). Use the page's plain name, not its theatre name. Seven links at most."
-- A link to an unpublished page is left out of the nav, and the build log says so. The build doesn't fail, so Erin can add the link while she drafts the page.
+- A link to an unpublished page is left out of the nav, and the build log says so. The build doesn't fail, so Erin can add the link while she drafts the page. The Blog link is left out until there's a published post.
 - The build fails with a plain-English message if a link points to a page that doesn't exist.
-- The nav design must work at the maximum (7 links × 20 characters) on every screen size, not just the 5 links in the mock-up. On desktop it may wrap to a second row. On small screens it stays a grid of boxed links. See "Testing and checks" in section 9.
+- The nav must work at the maximum (7 links × 20 characters) on every screen size. Links wrap onto more rows when they don't fit. A long menu (more than 5 links, or more than 45 characters in all) drops the sparkles between links. See "Testing and checks" in section 9.
 - The current page's link is marked with `aria-current="page"` and the mint-on-black active style.
 
 ### Blog posts (`src/content/blog/`)
@@ -495,12 +530,13 @@ Mostly text articles with some images.
 - **Blog index** (`/blog`): list of published posts, newest first, each with title (link), date and summary. If there are more than 20 posts, add simple numbered pages.
 - **Blog search** (kept by Abby, Dec 2026): a search box at the top of the blog index that searches post titles and summaries. Same privacy and accessibility rules as "Directory search" above: runs in the browser only, nothing sent, saved or added to the URL, visible label, results announced, works without JavaScript.
 - **Post page** (`/blog/<slug>`): title, date, optional image, body, and a "Back to all posts" link.
-- **Hidden from the menus until a post exists** (Dec 2026): Blog shows in the header and footer menus only when there's at least one published post, so it comes back by itself. `/blog/` always builds. The name "Blog" is set in one place, `src/navigation.ts`, because Erin may rename it.
+- **Hidden from the menus until a post exists** (Dec 2026): Blog shows in the header and footer menus only when there's at least one published post, so it comes back by itself. `/blog/` always builds. Erin can rename it in the CMS (see "Pages" above).
 
 ### Contact (Connect page)
 
 - An "Email us" button: a normal `mailto:` link to Erin's site email itscancer@outlook.com (Erin may change it later).
 - A link to the Facebook group, "Join our Facebook group": https://www.facebook.com/groups/454271693984348. No Instagram anywhere on the site (Erin, Dec 2026).
+- Both are in the Connect page's `LinkCards` section, so Erin edits them on that page in the CMS.
 - No phone numbers. No forms.
 - No privacy page needed: the site collects no personal information and sets no cookies.
 
@@ -511,7 +547,7 @@ Mostly text articles with some images.
 | Plain label | Theatre name | Contents |
 |---|---|---|
 | Home | | Hero, IntroBanner ("Chookas!"), section cards (About, Products, People, Connect), Synopsis |
-| About | The Program | Erin's story (`src/content/pages/about.md`) beside a tilted theatre photo |
+| About | The Program | Erin's story (`src/content/pages/about.yml`) beside a tilted theatre photo |
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
 | Connect | Rehearsals | "Email us" mailto link and Facebook group link |
@@ -533,8 +569,7 @@ If donations are added later:
 - Products and People pages each have intro copy at the top of LINKS.odt.
 - **Images:** Erin may swap images during review. Treat these as content changes: new master files in `src/assets/`, processed as in section 5.
 - **Still needed from Erin:** see `CONTENT-TODO.md` in the repo root. Don't fill these in.
-- **Still to build before handover (Abby, after the preview feedback round):** the CMS build for pages and navigation. Right now the main pages are `.astro` files in `src/pages/` and the nav is hard-coded in `src/navigation.ts`, so "Pages" and "Navigation" in section 7 describe the target, not the current code. Erin can't build pages or edit the menu in the CMS until this is done. When building it, move the current live text into the CMS content files. Don't rebuild from the old drafts, or Erin's feedback edits get lost.
-- **Also still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
+- **Still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
 - **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).
 - **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
@@ -640,7 +675,9 @@ Stop and get help if a pull request:
 ## 12. Owner notes (for Erin)
 
 - **Content changes** (listings, blog posts, text, images): use the CMS. No AI tool needed.
-- **New pages:** in the CMS, add a page, fill in the banner, then add sections and drag them into order. Untick "Published" while you're working on it. To put it in the menu, open Navigation in the CMS and add a link. No AI tool needed.
+- **New pages:** in the CMS, open **Pages** and add one. Fill in the banner, then add sections and drag them into order. Tick "Published" when it's ready.
+- **The menu:** in the CMS, open **Menu**. Add a link, or drag the links to change their order.
+- **Deleting a page:** delete its link in **Menu** first, and its card on the **Home page** if it has one. Then delete the page.
 - **Adding pictures:** upload the biggest, clearest version you have (a photo, PNG or JPEG is fine). The site shrinks it for phones and computers on its own. You don't need to resize or convert anything.
 - **Code changes** (new sections, features, design): use an AI tool on a branch, check the preview link on your phone, then merge.
 - **Something broke?** In Cloudflare, open your site, go to Deployments, pick the last version that worked and choose "Rollback". The old version is back in seconds.

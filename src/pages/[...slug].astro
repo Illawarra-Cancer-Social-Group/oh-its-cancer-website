@@ -1,0 +1,59 @@
+---
+/*
+  Builds every page in src/content/pages/ (edited in Pages CMS), including the
+  home page and the blog page. Unpublished pages are never built.
+  - Home: the fixed hero, then the page's sections.
+  - Blog: a banner, the page's sections, then the list of posts.
+  - Every other page: a banner, then the page's sections.
+*/
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import Hero from '../sections/Hero.astro';
+import PageSections from '../components/PageSections.astro';
+import BlogList from '../components/BlogList.astro';
+import { PAGES } from '../site-pages';
+
+export function getStaticPaths() {
+  return PAGES.map((page) => ({
+    params: { slug: page.id === 'index' ? undefined : page.data.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { title, description, theatreName, bannerTitle, bannerEyebrow, intro, colour, illustration, illustrationAlt, bannerSide } = page.data;
+
+const sections = page.data.sections.filter((section) => !section.hidden);
+// Directory pages get the theatre rigging, which needs the warm white panel
+const stage = sections.some((section) => section._block === 'Directory');
+const panel = stage ? 'warm-white' : page.data.panel;
+---
+
+{
+  page.id === 'index' ? (
+    <BaseLayout title={title} description={description} home>
+      <Hero />
+      <PageSections page={page} />
+    </BaseLayout>
+  ) : (
+    <PageLayout
+      title={title}
+      description={description}
+      banner={{
+        eyebrow: bannerEyebrow ?? theatreName,
+        title: bannerTitle ?? title,
+        intro,
+        colour,
+        illustration,
+        illustrationAlt,
+        side: bannerSide,
+      }}
+      panel={panel}
+      stage={stage}
+      stageClear={sections[0]?._block !== 'Directory'}
+    >
+      <PageSections page={page} panel={panel} />
+      {page.id === 'blog' && <BlogList />}
+    </PageLayout>
+  )
+}

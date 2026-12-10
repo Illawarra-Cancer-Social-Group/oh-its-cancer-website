@@ -2,10 +2,10 @@
 
 Everything Erin edits in Pages CMS lives here, one file per item.
 
-- `categories/`: one YAML file per category. Each belongs to one site section (products, people or connect).
-- `listings/`: one YAML file per directory listing.
-- `pages/`: page content built from sections (later).
+- `categories/`: one file per category. Each belongs to the Products or People page.
+- `listings/`: one file per directory listing.
+- `blog/`: one file per blog post.
+- `pages/`: one file per page, including the home page (`index.yml`) and the blog page (`blog.yml`).
+- `settings/navigation.yml`: the menu.
 
-The rules each file must follow are in `src/content.config.ts` (checked by the build) and `.pages.yml` (shown in the CMS). Keep the two in sync.
-
-The `categories/` and `listings/` folders appear once the first item is added in the CMS.
+The rules each file must follow are in `src/content.config.ts` (checked by the build) and `.pages.yml` (shown in the CMS). Keep the two in sync. Rules that compare files with each other are in `src/site-pages.ts`.

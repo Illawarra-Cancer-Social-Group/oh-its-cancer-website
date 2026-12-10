@@ -1,38 +1,46 @@
 # Handoff: Oh It's Cancer website
 
-Updated 10 December 2026, after Erin's feedback round (V4). Read `AGENTS.md` first: it overrides anything here.
+Updated 10 December 2026. Read `AGENTS.md` first: it overrides anything here.
 
 ## Goal
 
-A finished, accessible (WCAG 2.2 AA) static website that Erin can run on her own. This is the final build. After handover, anything new is Erin's to add.
+A finished, accessible (WCAG 2.2 AA) static website that Erin can run without a developer. This is the final build. After handover, anything new is Erin's to add.
 
-## Current state
+## The site now
 
-- The design is done, and Erin's December feedback has been applied on the branch `feat/v4-feedback` (pull request "V4: Erin's feedback round").
-- **Home:** drive-in hero. On tablets and computers the explosion screen is always fully visible, above the woman. On phones the sign fills most of the hero (Abby's mock-up), so the explosion screen is mostly behind it. The welcome and Synopsis text is Erin's own wording.
-- **Products and People:** listings grouped by category, with a search box that sits inside the theatre rigging at the top. Nothing sticks to the screen. Listing summaries are optional.
+- **Pages and menu:** every page is a content file in `src/content/pages/`, built from six kinds of section. Erin can edit the words, add pages, stack sections and change the menu in Pages CMS. `AGENTS.md` section 7 has the full list of fields.
+- **Home:** drive-in hero (fixed, in the code), welcome banner, four cards and the Synopsis. On tablets and computers the explosion screen is always fully visible. On phones the sign covers most of it.
+- **About:** Erin's story beside a theatre photo.
+- **Products and People:** listings grouped by category, with a search box inside the theatre rigging. Listing summaries are optional.
 - **Connect:** email button and Facebook group link.
 - **Blog:** no posts yet, so it's hidden from the menus. It comes back by itself when the first post is published.
-- `npm run check` passes.
 - Words still needed from Erin are in `CONTENT-TODO.md`.
 
-## Active files
+## Main files
 
-- `src/sections/Hero.astro`: the hero. The numbers that place the explosion screen are measured from the background pictures. If the pictures change, measure again.
+- `src/pages/[...slug].astro`: builds every page. `src/components/PageSections.astro` shows its sections.
+- `src/content.config.ts` and `.pages.yml`: the content rules, once for the build and once for the CMS. Keep the two in sync.
+- `src/site-pages.ts`: the pages and the menu, plus the checks that compare files with each other.
+- `src/colours.ts`: the colours Erin can pick.
+- `src/sections/`: the sections. Its `README.md` says how to add a new one.
+- `src/sections/Hero.astro`: the hero. Its numbers are measured from the pictures.
 - `src/layouts/PageLayout.astro`: the banner and panel for every inner page, plus the measurements for the rigging and the search box.
-- `src/components/StageBackdrop.astro`: the rigging picture.
 - `src/components/DirectorySearch.astro` and `src/scripts/directory-search.js`: the search.
-- `src/navigation.ts`: the menu list, page colours and pictures. The blog's name is set here and nowhere else.
-- `src/content.config.ts` and `.pages.yml`: the content rules. Keep the two in sync.
-- `tests/fixture-site.mjs`: builds a second copy of the site with a pretend blog post and listing, so the tests still work when the real blog is empty.
+- `tests/fixture-site.mjs`: builds a second copy of the site in a temporary folder, with pretend pages, a pretend post and the longest menu allowed. `tests/cms-pages.spec.ts` tests the CMS pages, the menu and the error messages.
 
 ## What's next
 
-1. Review and merge the V4 pull request.
-2. **CMS build for pages and navigation.** The main pages are still `.astro` files in `src/pages/` and the menu is in `src/navigation.ts`, so Erin can't edit them yet. Sections 6 and 7 of `AGENTS.md` describe the target. Move the live text into the CMS; don't rebuild from old drafts.
-3. **Monthly broken-link checker** (a scheduled GitHub Action, `AGENTS.md` section 9).
-4. **Domain:** connect Erin's domain, then set `site` in `astro.config.mjs`.
-5. **Handover notes for Erin:** short, step by step (`AGENTS.md` section 11 lists what they must cover).
+1. **Try the CMS for real** once this is merged. The pull request "CMS: pages and navigation" has the checklist. The forms haven't been used in Pages CMS itself yet.
+2. **Monthly broken-link checker:** a scheduled GitHub Action (`AGENTS.md` section 9).
+3. **Domain:** connect Erin's domain, then set `site` in `astro.config.mjs`.
+4. **Handover notes for Erin:** short, step by step (`AGENTS.md` section 11 lists what they must cover).
+
+## Good to know
+
+- **Pages CMS:** sign in by email, not with the GitHub button, or saving fails. After a change to `.pages.yml` reaches `main`, wait a few minutes, then close and reopen Pages CMS.
+- **Deleting a page:** delete its menu link and any card to it first. Otherwise the build stops (with a message saying which one) until they're gone.
+- **Some tests expect the launch pages and their sections.** If Erin deletes one of those in the CMS, the site still publishes, but `npm run check` fails on the next pull request until those tests are updated.
+- **`npm run check` needs ports 4329 and 4330.** Stop anything else on those first. Use the Node version in `.nvmrc`.
 
 ## Failed attempts: don't repeat
 
@@ -44,9 +52,5 @@ A finished, accessible (WCAG 2.2 AA) static website that Erin can run on her own
 - **Text over pictures or patterns:** not allowed. Use a solid panel.
 - **Text smaller than 18px**, including the copyright line: not allowed.
 - **Styling a child component from its parent's scoped `<style>`:** silently does nothing. The child must spread `...rest` onto its outer element.
+- **Checking for sideways scrolling only:** it misses a menu that runs off the left edge. Check where the links are too.
 - **Screenshots taken straight after the page loads:** large pictures can look missing. Wait half a second first.
-
-## Commands
-
-- Use the Node version in `.nvmrc`.
-- `npm ci`, then `npm run check`. The tests use ports 4329 and 4330, so stop anything else on those first.

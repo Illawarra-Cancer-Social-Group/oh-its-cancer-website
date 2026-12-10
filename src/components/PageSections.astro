@@ -1,0 +1,114 @@
+---
+/*
+  PageSections: shows a page's sections, in the order Erin stacked them in
+  Pages CMS. Hidden sections are skipped.
+
+  Each section sits in a full-width band of colour:
+  - On the home page the bands run edge to edge.
+  - On other pages they run across the content panel. A section that's the same
+    colour as the panel blends into it.
+  - The welcome banner and the page cards are always on black. Directories and
+    link cards are always on warm white. Erin picks the colour of the others.
+
+  To add a new kind of section, see src/sections/README.md.
+
+  Props:
+    page   (required) The page, from src/site-pages.ts.
+    panel  (optional) The colour of the content panel. Leave out on the home page.
+*/
+import IntroBanner from '../sections/IntroBanner.astro';
+import TextBlock from '../sections/TextBlock.astro';
+import SplitTextImage from '../sections/SplitTextImage.astro';
+import SectionCards from '../sections/SectionCards.astro';
+import LinkCards from '../sections/LinkCards.astro';
+import DirectoryList from './DirectoryList.astro';
+import { cardColour, surfaceClass, type Colour } from '../colours';
+import type { Page } from '../site-pages';
+
+interface Props {
+  page: Page;
+  panel?: Colour;
+}
+
+const { page, panel } = Astro.props;
+const sections = page.data.sections.filter((section) => !section.hidden);
+
+const bandColour = (section: (typeof sections)[number]): Colour => {
+  if (section._block === 'IntroBanner' || section._block === 'SectionCards') return 'black';
+  return 'surface' in section ? section.surface : 'warm-white';
+};
+---
+
+{
+  sections.map((section, i) => {
+    const colour = bandColour(section);
+    const id = `section-${i + 1}`;
+    // These two bring their own spacing
+    const ownSpacing = section._block === 'IntroBanner' || section._block === 'SectionCards';
+    const kind = !panel ? 'home' : colour === panel ? 'blend' : 'panel';
+    return (
+      <div
+        class:list={['band', `band--${kind}`, { 'band--spaced': !ownSpacing }, surfaceClass(colour)]}
+        style={`--band-colour: var(--colour-${colour}); --card-colour: var(--colour-${cardColour(page.data.colour)});`}
+      >
+        <div class="band__inner">
+          {section._block === 'IntroBanner' && <IntroBanner {...section} />}
+          {section._block === 'TextBlock' && <TextBlock id={id} {...section} />}
+          {section._block === 'SplitTextImage' && <SplitTextImage id={id} {...section} image={section.image!} />}
+          {section._block === 'SectionCards' && <SectionCards cards={section.cards} />}
+          {section._block === 'Directory' && <DirectoryList section={section.directory} />}
+          {section._block === 'LinkCards' && <LinkCards cards={section.cards} />}
+        </div>
+      </div>
+    );
+  })
+}
+
+<style>
+  .band {
+    display: flow-root;
+  }
+
+  /* ---------- Home page: edge to edge ---------- */
+  .band--home {
+    position: relative;
+    background-color: var(--band-colour);
+    overflow-x: clip; /* tilted corners must not make the page scroll sideways */
+  }
+  .band--home.band--spaced > .band__inner {
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding: clamp(3rem, 6vw, 5rem) var(--page-gutter) clamp(4rem, 8vw, 6rem);
+  }
+  /* A welcome banner straight after the hero is pulled up over the bottom of it */
+  .band--home:first-of-type {
+    --intro-lift: clamp(-4rem, -3vw, -1rem);
+  }
+
+  /* ---------- Other pages: a band of a different colour, out to the panel's edges ---------- */
+  .band--panel {
+    position: relative;
+    margin-inline: calc(-1 * var(--panel-pad));
+    background-color: var(--band-colour);
+  }
+  .band--panel.band--spaced > .band__inner {
+    padding: var(--space-3xl) var(--panel-pad);
+  }
+
+  /* ---------- Other pages: the same colour as the panel ---------- */
+  .band--panel + .band--blend,
+  .band--blend + .band--panel,
+  .band--blend + .band--blend {
+    margin-block-start: var(--space-3xl);
+  }
+  .band--blend + .band--blend > .band__inner > :global(.text-block) {
+    border-block-start: var(--border-s) dotted currentColor;
+  }
+
+  /* Only the first thing on a directory page sits inside the theatre rigging (PageLayout.astro) */
+  .band:not(:first-child) {
+    --search-space-left: 0px;
+    --search-space-width: 100%;
+    --search-space-height: 0px;
+  }
+</style>

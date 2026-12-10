@@ -1,0 +1,22 @@
+title: Connect
+slug: connect
+description: Email the It’s Cancer troupe or join our Facebook group.
+theatreName: Rehearsals
+bannerTitle: Connect with us
+bannerEyebrow: Contact
+colour: green
+illustration: /src/assets/illustrations/notepad.png
+illustrationAlt: decorative
+bannerSide: left
+panel: warm-white
+sections:
+  - _block: LinkCards
+    cards:
+      - heading: Email us
+        button: Send email
+        link: mailto:itscancer@outlook.com
+      - heading: Follow us
+        button: Join our Facebook group
+        link: https://www.facebook.com/groups/454271693984348
+    hidden: false
+published: true

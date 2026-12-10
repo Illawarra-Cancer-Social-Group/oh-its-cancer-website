@@ -1,0 +1,39 @@
+title: Home
+slug: index
+description: "A backstage pass for anyone living through and after a cancer diagnosis: support, products, people and stories."
+colour: mint
+sections:
+  - _block: IntroBanner
+    word: Chookas!
+    wordMeaning: "*Theatre slang for ‘good luck!’"
+    heading: Welcome to your backstage pass
+    text: It’s Cancer website is your backstage pass to living through and after a cancer diagnosis – filled with support, advice, tips and tricks, we hope to help ease the journey.
+    illustration: /src/assets/illustrations/red-cadillac.png
+    illustrationAlt: decorative
+    surface: mint
+    hidden: false
+  - _block: SectionCards
+    cards:
+      - src/content/pages/about.yml
+      - src/content/pages/products.yml
+      - src/content/pages/people.yml
+      - src/content/pages/connect.yml
+    hidden: false
+  - _block: TextBlock
+    style: theatre
+    heading: Synopsis
+    subheading: Why we built this
+    text: |
+      As cancer patients we are performing different scripts for different crowds, but all with the same intent – getting through it the best we can.
+
+      The words trouper and trooper can both be used to describe someone going through hardship or difficulty. Trooper originates from the designation given to soldiers and police officers, who are no strangers to difficult conditions in the line of duty. Whereas trouper originates from one who is part of a theatre troupe and thus realises the show must go on. – Merriam-Webster Dictionary
+
+      I believe as we don’t sign up for this, nor do we train for the battle – we reflect those who improvise, perform different emotions for different scenes and go through the steps that is everyday life. We are troupers and the show must go on.
+
+      So, welcome to the troupe – we bloody wish you weren’t here, but pleased you found us.
+    signOff: Chookas!
+    image: /src/assets/illustrations/theatre-entry.jpg
+    imageAlt: decorative
+    surface: maroon
+    hidden: false
+published: true

@@ -1,0 +1,14 @@
+title: People
+slug: people
+description: Support services and organisations for people living through and after cancer.
+theatreName: Props
+colour: pink
+illustration: /src/assets/illustrations/masks.png
+illustrationAlt: decorative
+bannerSide: right
+panel: warm-white
+sections:
+  - _block: Directory
+    directory: people
+    hidden: false
+published: true
