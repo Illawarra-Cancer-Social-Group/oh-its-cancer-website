@@ -96,7 +96,7 @@ const mobile = await makeSet(mobileBg, [1100, 1600, 2215]);
   .hero::before {
     content: '';
     position: absolute;
-    inset: -100vh 0 0;
+    inset: -100vh 0 2px; /* 2px: never shows along the bottom edge of the picture */
     background-color: var(--colour-black);
   }
 
