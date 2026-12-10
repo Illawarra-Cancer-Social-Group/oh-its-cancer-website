@@ -171,8 +171,22 @@ const curtainBg = await getImage({ src: curtain, width: 1600, format: 'webp', qu
     z-index: 3;
   }
 
+  /* Phones: the menu spreads across the top, close to the sign */
   .site-header--home .site-header__inner {
-    justify-content: flex-end;
+    padding-block: var(--space-s) 0;
+  }
+  .site-header--home :global(.site-nav) {
+    flex: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .site-header--home .site-header__inner {
+      justify-content: flex-end;
+      padding-block: var(--space-l) var(--space-m);
+    }
+    .site-header--home :global(.site-nav) {
+      flex: none;
+    }
   }
 
   .site-header__brand {

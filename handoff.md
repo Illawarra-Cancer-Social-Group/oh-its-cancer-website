@@ -9,7 +9,7 @@ A finished, accessible (WCAG 2.2 AA) static website that Erin can run on her own
 ## Current state
 
 - The design is done, and Erin's December feedback has been applied on the branch `feat/v4-feedback` (pull request "V4: Erin's feedback round").
-- **Home:** drive-in hero. The layout is the same at every size (sign left, woman right), from one background picture. The explosion screen is always fully visible, above the woman. The welcome and Synopsis text is Erin's own wording.
+- **Home:** drive-in hero. On tablets and computers the explosion screen is always fully visible, above the woman. On phones the sign fills most of the hero (Abby's mock-up), so the explosion screen is mostly behind it. The welcome and Synopsis text is Erin's own wording.
 - **Products and People:** listings grouped by category, with a search box that sits inside the theatre rigging at the top. Nothing sticks to the screen. Listing summaries are optional.
 - **Connect:** email button and Facebook group link.
 - **Blog:** no posts yet, so it's hidden from the menus. It comes back by itself when the first post is published.
@@ -18,7 +18,7 @@ A finished, accessible (WCAG 2.2 AA) static website that Erin can run on her own
 
 ## Active files
 
-- `src/sections/Hero.astro`: the hero. The numbers that place the explosion screen are measured from the background picture. If the picture changes, measure again.
+- `src/sections/Hero.astro`: the hero. The numbers that place the explosion screen are measured from the background pictures. If the pictures change, measure again.
 - `src/layouts/PageLayout.astro`: the banner and panel for every inner page, plus the measurements for the rigging and the search box.
 - `src/components/StageBackdrop.astro`: the rigging picture.
 - `src/components/DirectorySearch.astro` and `src/scripts/directory-search.js`: the search.
