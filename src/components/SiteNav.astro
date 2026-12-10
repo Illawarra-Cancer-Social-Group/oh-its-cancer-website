@@ -11,7 +11,7 @@
 
   Props: none.
 */
-import { NAV_ITEMS } from '../navigation';
+import { MENU_ITEMS } from '../navigation';
 
 // "/products" and "/products/" are the same page. Blog posts count as "Blog".
 const normalise = (path: string) => (path.endsWith('/') ? path : `${path}/`);
@@ -22,7 +22,7 @@ const isCurrent = (href: string) => currentPath === href || (href === '/blog/' &
 <nav class="site-nav" aria-label="Main">
   <ul class="site-nav__list">
     {
-      NAV_ITEMS.map((item) => (
+      MENU_ITEMS.map((item) => (
         <li class="site-nav__item">
           <a class="site-nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
             {item.label}

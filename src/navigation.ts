@@ -8,8 +8,12 @@
   There's no "Home" item: the "It's Cancer!" logo links home.
 
   To add a page to the menu, add it here and create the page in src/pages/.
+
+  The blog's name is set here and nowhere else: change its label below and the
+  menu, the blog page's heading and its browser tab all follow.
 */
 import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
 import speakerBox from './assets/illustrations/speaker-box.png';
 import monsterHand from './assets/illustrations/monster-hand.png';
 import masks from './assets/illustrations/masks.png';
@@ -39,6 +43,12 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Connect', theatreName: 'Rehearsals', href: '/connect/', colour: 'green', illustration: notepad },
   { label: 'Blog', href: '/blog/', colour: 'pink', illustration: redCadillac },
 ];
+
+// Until there's a post, the build log says the "blog" collection is empty. That's fine.
+const posts = await getCollection('blog', ({ data }) => data.published);
+
+/** The items to show in the menus. The blog is left out until it has a published post. */
+export const MENU_ITEMS = NAV_ITEMS.filter((item) => item.href !== '/blog/' || posts.length > 0);
 
 /** Finds a menu item by its web address, e.g. navItem('/products/') */
 export function navItem(href: string): NavItem {

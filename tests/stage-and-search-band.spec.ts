@@ -12,6 +12,7 @@
   Never weaken, skip or delete these tests to make them pass (AGENTS.md, rule 2).
 */
 import { test, expect, type Page } from '@playwright/test';
+import { FIXTURE_SITE } from './pages';
 
 const WIDTHS = [320, 360, 390, 430, 640, 768, 960, 1280, 1920, 2560];
 
@@ -83,7 +84,8 @@ test.describe('Search box scrolls with the page', () => {
   for (const [path, label] of [
     ['/products/', 'Search products'],
     ['/people/', 'Search people'],
-    ['/blog/', 'Search articles'],
+    // The copy of the site with a pretend post in it, so this works when the real blog is empty
+    [`${FIXTURE_SITE}/blog/`, 'Search articles'],
   ]) {
     test(`it scrolls away on ${path}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });

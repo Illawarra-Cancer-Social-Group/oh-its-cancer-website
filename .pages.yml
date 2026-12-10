@@ -205,9 +205,9 @@ content:
         type: string
         required: true
 
-      - name: instagram
-        label: Instagram web address
-        description: The full address, starting with https://. Until it is filled in, the Connect page shows a placeholder.
+      - name: facebook
+        label: Facebook group web address
+        description: The full address, starting with https://. Leave blank to hide the Facebook box on the Connect page.
         type: string
 
   # ---------- Page text ----------

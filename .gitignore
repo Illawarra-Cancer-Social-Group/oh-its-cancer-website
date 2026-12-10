@@ -19,3 +19,6 @@ playwright/.cache/
 
 # Mac files
 .DS_Store
+
+# Pretend content the tests add and remove again (tests/fixture-site.mjs)
+src/content/**/zz-test-*

@@ -1,7 +1,7 @@
 ---
 /*
   Connect page (Rehearsals): ways to get in touch, from the V2 mock-up.
-  The email address and Instagram link come from src/data/site.json
+  The email address and Facebook group link come from src/data/site.json
   (editable in Pages CMS under "Site settings").
 */
 import PageLayout from '../layouts/PageLayout.astro';
@@ -14,7 +14,7 @@ const { colour, illustration } = navItem('/connect/');
 
 <PageLayout
   title="Connect"
-  description="Email the It’s Cancer troupe or follow us on Instagram."
+  description="Email the It’s Cancer troupe or join our Facebook group."
   banner={{ eyebrow: 'Contact', title: 'Connect with us', colour, illustration, side: 'left' }}
 >
   <Starburst shape="atomic" class="connect__star" />
@@ -26,22 +26,20 @@ const { colour, illustration } = navItem('/connect/');
       </a>
       <p class="connect__detail">{site.email}</p>
     </li>
-    <li class="connect__card box-card" style={`--card-colour: var(--colour-${colour});`}>
-      <h2>Follow us</h2>
-      {
-        site.instagram ? (
-          <a class="pill-button" href={site.instagram}>
-            Instagram
+    {
+      site.facebook && (
+        <li class="connect__card box-card" style={`--card-colour: var(--colour-${colour});`}>
+          <h2>Follow us</h2>
+          <a class="pill-button" href={site.facebook}>
+            Join our Facebook group
             <svg class="connect__external-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">
               <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
             </svg>
             <span class="visually-hidden">(external site)</span>
           </a>
-        ) : (
-          <p class="connect__detail">[PLACEHOLDER: Instagram link]</p>
-        )
-      }
-    </li>
+        </li>
+      )
+    }
   </ul>
 </PageLayout>
 

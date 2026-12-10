@@ -13,16 +13,16 @@ import DirectorySearch from '../../components/DirectorySearch.astro';
 import Starburst from '../../components/Starburst.astro';
 import { navItem } from '../../navigation';
 
-const { colour, illustration } = navItem('/blog/');
+const { label, colour, illustration } = navItem('/blog/');
 const posts = (await getCollection('blog', ({ data }) => data.published)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 ---
 
 <PageLayout
-  title="Blog"
+  title={label}
   description="Stories, tips and news from the It’s Cancer troupe."
-  banner={{ title: 'Blog', colour, illustration }}
+  banner={{ title: label, colour, illustration }}
   panel="butter"
 >
   <Starburst class="blog__star blog__star--white" shape="atomic" />
