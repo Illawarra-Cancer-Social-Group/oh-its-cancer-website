@@ -1,46 +1,76 @@
 ---
 /*
-  ChookasBanner: the mint "Chookas!" welcome banner on the home page
-  (V2 mock-up), with the red Cadillac leaving a puff of smoke.
+  IntroBanner: the tilted "Chookas!" welcome banner from the home page
+  (V2 mock-up), with the red Cadillac leaving a puff of smoke. Erin can add
+  one to any page in Pages CMS ("Welcome banner").
 
   "Chookas!" is gold script with a thick black outline: the outline gives
-  it contrast on mint (gold on black is 10.9:1). Its meaning is written
+  it contrast on any colour (gold on black is 10.9:1). Its meaning is written
   right underneath in plain text (AGENTS.md, sections 5 and 8).
 
-  The car, smoke and stars are decoration (hidden from screen readers).
-  Sits on the black band below the hero.
+  The smoke and stars are decoration (hidden from screen readers).
+  It always sits on a black band (see PageSections.astro).
 
-  Props: none.
+  Props (filled in from the page's file in src/content/pages/):
+    heading          (required)
+    text             (required)
+    surface          (required) The banner's colour, e.g. "mint".
+    word             (optional) The big script word, e.g. "Chookas!".
+    wordMeaning      (optional) What it means, in plain words.
+    illustration     (optional) A picture beside the word.
+    illustrationAlt  (optional) What it shows. Blank if it's only decoration.
 */
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import SlantedPanel from '../components/SlantedPanel.astro';
 import Starburst from '../components/Starburst.astro';
 import cadillac from '../assets/illustrations/red-cadillac.png';
 import smoke from '../assets/illustrations/smoke.png';
+import type { Colour } from '../colours';
+
+interface Props {
+  heading: string;
+  text: string;
+  surface: Colour;
+  word?: string;
+  wordMeaning?: string;
+  illustration?: ImageMetadata;
+  illustrationAlt?: string;
+}
+
+const { heading, text, surface, word, wordMeaning, illustration, illustrationAlt = '' } = Astro.props;
+// Only the car makes smoke
+const hasSmoke = illustration?.src === cadillac.src;
 ---
 
 <div class="chookas">
-  <SlantedPanel colour="mint" class="chookas__panel" flatOnPhones>
+  <SlantedPanel colour={surface} class="chookas__panel" flatOnPhones>
     <Starburst shape="atomic" class="chookas__star chookas__star--pink" />
     <Starburst shape="atomic" class="chookas__star chookas__star--butter" />
     <Starburst shape="atomic" class="chookas__star chookas__star--white" />
     <Starburst shape="atomic" class="chookas__star chookas__star--butter-2" />
 
-    <div class="chookas__top">
-      <p class="chookas__word">
-        Chookas!<span class="chookas__meaning">*Theatre slang for ‘good luck!’</span>
-      </p>
-      <div class="chookas__ride" aria-hidden="true">
-        <Image class="chookas__smoke" src={smoke} alt="" widths={[300, 600]} sizes="14rem" />
-        <Image class="chookas__car" src={cadillac} alt="" widths={[400, 800, 1000]} sizes="(min-width: 48rem) 40vw, 80vw" />
-      </div>
-    </div>
+    {
+      (word || illustration) && (
+        <div class:list={['chookas__top', { 'chookas__top--both': word && illustration }]}>
+          {word && (
+            <p class="chookas__word">
+              {word}
+              {wordMeaning && <span class="chookas__meaning">{wordMeaning}</span>}
+            </p>
+          )}
+          {illustration && (
+            <div class="chookas__ride">
+              {hasSmoke && <Image class="chookas__smoke" src={smoke} alt="" widths={[300, 600]} sizes="14rem" />}
+              <Image class="chookas__car" src={illustration} alt={illustrationAlt} widths={[400, 800, 1000]} sizes="(min-width: 48rem) 40vw, 80vw" />
+            </div>
+          )}
+        </div>
+      )
+    }
 
-    <h2 class="display-heading chookas__heading">Welcome to your backstage pass</h2>
-    <p class="chookas__text">
-      It’s Cancer website is your backstage pass to living through and after a cancer diagnosis – filled with support,
-      advice, tips and tricks, we hope to help ease the journey.
-    </p>
+    <h2 class="display-heading chookas__heading">{heading}</h2>
+    <p class="chookas__text">{text}</p>
   </SlantedPanel>
 </div>
 
@@ -48,8 +78,8 @@ import smoke from '../assets/illustrations/smoke.png';
   .chookas {
     max-width: var(--page-max-width);
     margin-inline: auto;
-    /* Pulls the banner up over the bottom of the hero, as in the mock-up */
-    margin-block-start: clamp(-4rem, -3vw, -1rem);
+    /* On the home page this pulls the banner up over the bottom of the hero (PageSections.astro) */
+    margin-block-start: var(--intro-lift, var(--space-2xl));
     padding-inline: var(--page-gutter);
     position: relative;
     z-index: 2;
@@ -87,12 +117,12 @@ import smoke from '../assets/illustrations/smoke.png';
     transform: rotate(-12deg);
   }
 
-  /* Black on mint: approved pair 12.82:1 */
+  /* The normal text colour for whatever colour the banner is (black on mint: 12.82:1) */
   .chookas__meaning {
     display: block;
     font-family: var(--font-body);
     font-size: var(--text-body);
-    color: var(--colour-black);
+    color: var(--surface-text);
     text-shadow: none;
     transform: translateX(15%);
   }
@@ -157,7 +187,7 @@ import smoke from '../assets/illustrations/smoke.png';
   }
 
   @media (min-width: 48rem) {
-    .chookas__top {
+    .chookas__top--both {
       grid-template-columns: 1fr 1.3fr;
     }
     .chookas__word {

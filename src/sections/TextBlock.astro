@@ -1,0 +1,184 @@
+---
+/*
+  TextBlock: an optional heading and some text, in one of two looks:
+  - "plain": a small heading and text in a narrow column, like "A note from
+    the troupe" on the Products page
+  - "theatre": a big script heading, like the Synopsis on the home page, with
+    spilling popcorn and an optional tilted photo
+
+  Background and text colours come from PageSections.astro.
+  The popcorn and star are decoration (alt="").
+
+  The Synopsis on the home page: its trouper/trooper passage is adapted from
+  Merriam-Webster, not a direct quote, so it has no quotation marks and uses
+  Australian spelling (AGENTS.md, section 8).
+
+  Props (filled in from the page's file in src/content/pages/):
+    id          (required) Something unique on the page.
+    text        (required) The text, already turned into HTML (content.config.ts).
+    style       (required) "plain" or "theatre".
+    heading     (optional)
+    The rest are for the theatre look only:
+    subheading  (optional) Small capitals under the heading.
+    signOff     (optional) A script word at the end, e.g. "Chookas!".
+    image       (optional) A photo to show beside the text.
+    imageAlt    (optional) What it shows. Blank if it's only decoration.
+*/
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import TiltedPhoto from '../components/TiltedPhoto.astro';
+import Starburst from '../components/Starburst.astro';
+import popcorn from '../assets/illustrations/popcorn.png';
+
+interface Props {
+  id: string;
+  text: string;
+  style: 'plain' | 'theatre';
+  heading?: string;
+  subheading?: string;
+  signOff?: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
+}
+
+const { id, text, style, heading, subheading, signOff, image, imageAlt = '' } = Astro.props;
+const headingId = heading ? `${id}-heading` : undefined;
+---
+
+{
+  style === 'plain' ? (
+    <section class="text-block" aria-labelledby={headingId}>
+      {heading && <h2 id={headingId}>{heading}</h2>}
+      <Fragment set:html={text} />
+    </section>
+  ) : (
+    <section class="synopsis" aria-labelledby={headingId}>
+      <div class="synopsis__text">
+        {heading && (
+          <h2 id={headingId} class="synopsis__heading">
+            {heading}
+            {subheading && <span class="synopsis__sub caps-label">{subheading}</span>}
+          </h2>
+        )}
+        <Fragment set:html={text} />
+        {signOff && <p class="synopsis__signoff">{signOff}</p>}
+      </div>
+
+      <div class="synopsis__art">
+        <Image class="synopsis__popcorn" src={popcorn} alt="" widths={[200, 400]} sizes="10rem" />
+        {image && <TiltedPhoto src={image} alt={imageAlt} tilt={4} />}
+      </div>
+      <Starburst shape="atomic" class="synopsis__star" />
+    </section>
+  )
+}
+
+<style>
+  /* ---------- Plain look ---------- */
+  .text-block {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: var(--space-l);
+  }
+
+  .text-block h2 {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--text-h4);
+    color: var(--heading-colour);
+  }
+
+  .text-block > :global(:last-child) {
+    margin-block-end: 0;
+  }
+
+  /* ---------- Theatre look ---------- */
+  .synopsis {
+    display: grid;
+    gap: var(--space-3xl);
+  }
+
+  .synopsis__heading {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 var(--space-l);
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: clamp(3.5rem, 2.5rem + 5vw, 6rem);
+    line-height: 1.1;
+    color: var(--heading-colour);
+  }
+
+  .synopsis__sub {
+    margin-block-start: var(--space-xs);
+    font-family: var(--font-body);
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    color: var(--surface-text);
+  }
+
+  .synopsis__text :global(p) {
+    font-size: clamp(1.125rem, 1rem + 0.3vw, 1.3rem);
+  }
+
+  .synopsis__signoff {
+    margin-block-start: var(--space-xl);
+    padding-inline-start: 35%;
+    font-family: var(--font-script);
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem) !important;
+    line-height: 1;
+    color: var(--heading-colour);
+    transform: rotate(-10deg);
+  }
+
+  .synopsis__art {
+    position: relative;
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .synopsis__popcorn {
+    position: absolute;
+    z-index: 1;
+    left: -2.5rem;
+    top: -3rem;
+    width: clamp(6rem, 12vw, 10rem);
+    height: auto;
+    transform: rotate(-15deg);
+  }
+
+  .synopsis__star {
+    position: absolute;
+    left: 2%;
+    bottom: -2.5rem;
+    width: clamp(3.5rem, 6vw, 5.5rem);
+    color: var(--colour-mint);
+    z-index: 1;
+  }
+
+  /* Phones (Home_synopsis-mob mock-up): the popcorn spills in at the top
+     right of the section, above the heading, instead of on the photo */
+  @media (max-width: 47.99rem) {
+    .synopsis {
+      padding-block-start: 4.5rem;
+    }
+    .synopsis__art {
+      position: static;
+    }
+    .synopsis__popcorn {
+      left: auto;
+      right: 3%;
+      top: -1.5rem;
+      width: 9rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .synopsis {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .synopsis__art {
+      margin-block-start: var(--space-xl);
+    }
+  }
+</style>

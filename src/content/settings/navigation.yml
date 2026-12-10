@@ -1,0 +1,11 @@
+links:
+  - label: About us
+    page: src/content/pages/about.yml
+  - label: Products
+    page: src/content/pages/products.yml
+  - label: People
+    page: src/content/pages/people.yml
+  - label: Connect
+    page: src/content/pages/connect.yml
+  - label: Blog
+    page: src/content/pages/blog.yml

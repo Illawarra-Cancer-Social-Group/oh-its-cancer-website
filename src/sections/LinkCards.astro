@@ -1,0 +1,102 @@
+---
+/*
+  LinkCards: cards that each have a heading and one button, as on the Connect
+  page (V2 mock-up). A button goes to a website (https://) or starts an
+  email (mailto:). Email cards show the address under the button.
+
+  The cards are the page's colour (--card-colour, set by PageSections.astro).
+
+  Props (filled in from the page's file in src/content/pages/):
+    cards  (required) A list of cards: { heading, button, link }.
+*/
+import Starburst from '../components/Starburst.astro';
+
+interface Props {
+  cards: { heading: string; button: string; link: string }[];
+}
+
+const { cards } = Astro.props;
+---
+
+<Starburst shape="atomic" class="link-cards__star" />
+<ul class="link-cards">
+  {
+    cards.map(({ heading, button, link }) => (
+      <li class="link-cards__card box-card">
+        <h2>{heading}</h2>
+        {link.startsWith('mailto:') ? (
+          <>
+            <a class="pill-button" href={link}>
+              {button} <span aria-hidden="true">→</span>
+            </a>
+            <p class="link-cards__detail">{link.slice('mailto:'.length)}</p>
+          </>
+        ) : (
+          <a class="pill-button" href={link}>
+            {button}
+            <svg class="link-cards__external-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">
+              <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+            </svg>
+            <span class="visually-hidden">(external site)</span>
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .link-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: clamp(1.5rem, 6vw, 8rem);
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link-cards__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+    max-width: none;
+    padding: var(--space-2xl) clamp(0.75rem, 4vw, 1.5rem);
+    text-align: center;
+    box-shadow: var(--shadow-m);
+  }
+
+  .link-cards__card h2 {
+    margin: 0;
+    font-size: var(--text-display-s);
+    font-weight: 700;
+  }
+
+  /* Tighter than other buttons, so the long Facebook label wraps onto two neat lines at most */
+  .link-cards__card .pill-button {
+    padding-inline: var(--space-m);
+    letter-spacing: 0.06em;
+    text-wrap: balance;
+  }
+
+  .link-cards__detail {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .link-cards__external-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: -0.15em;
+    margin-inline-start: var(--space-2xs);
+  }
+
+  .link-cards__star {
+    position: absolute;
+    top: -3rem;
+    right: 0;
+    width: 4.5rem;
+    color: var(--colour-mustard);
+  }
+</style>

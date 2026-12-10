@@ -1,0 +1,22 @@
+title: Products
+slug: products
+description: "Products recommended by people living with cancer: clothing, skincare, comforts and more."
+theatreName: Costuming
+intro: Like digging deep in the costume department room, products that offer help, relief or enjoyment can make our journey with cancer… better.
+colour: butter
+illustration: /src/assets/illustrations/monster-hand.png
+illustrationAlt: decorative
+bannerSide: right
+panel: warm-white
+sections:
+  - _block: Directory
+    directory: products
+    hidden: false
+  - _block: TextBlock
+    style: plain
+    heading: A note from the troupe
+    text: |
+      All products listed have been recommended by an “It’s Cancer” troupe member and are not paid advertisements. We focus mainly on Australian owned and made where possible. As all bodies and treatment plans are unique, please do your own research before using anything listed.
+    surface: warm-white
+    hidden: false
+published: true

@@ -89,25 +89,34 @@ a:hover {
 /*
   A clear outline on everything you can reach with the keyboard.
   Never remove this without a visible replacement (AGENTS.md, section 5).
-  Inside dark areas (night, maroon, red), add class="surface-dark" to the
-  container so the outline switches to warm white.
+  The outline's colour comes from the nearest surface class (below).
 */
 :focus-visible {
-  outline: var(--focus-width) solid var(--colour-focus-on-light);
+  outline: var(--focus-width) solid var(--focus-colour, var(--colour-focus-on-light));
   outline-offset: var(--focus-offset);
 }
 
-.surface-dark :focus-visible {
-  outline-color: var(--colour-focus-on-dark);
+/* ---------- Surfaces ---------- */
+/*
+  Put surface-dark on anything with a black, maroon or night background, and
+  surface-light on anything with a light one. Each sets the text, heading, link
+  and focus colours together, so they always pass contrast (AGENTS.md, section 6).
+  They can go inside each other: the nearest one wins.
+*/
+.surface-dark {
+  --surface-text: var(--colour-text-on-dark);
+  --heading-colour: var(--colour-mustard);
+  --colour-link: var(--colour-warm-white);
+  --focus-colour: var(--colour-focus-on-dark);
+  color: var(--surface-text);
 }
 
-/* Light panels inside a dark area switch back to black text and outlines */
 .surface-light {
-  color: var(--colour-black);
-}
-
-.surface-light :focus-visible {
-  outline-color: var(--colour-focus-on-light);
+  --surface-text: var(--colour-black);
+  --heading-colour: var(--colour-black);
+  --colour-link: var(--colour-black);
+  --focus-colour: var(--colour-focus-on-light);
+  color: var(--surface-text);
 }
 
 /* ---------- Helpers ---------- */
@@ -148,6 +157,7 @@ a:hover {
   font-family: var(--font-display);
   font-weight: 400; /* only Lobster Two regular is loaded */
   line-height: 1.1;
+  color: var(--heading-colour, inherit);
 }
 
 /* Small bold line above a heading, e.g. "About us" over "Who's behind the curtain" */

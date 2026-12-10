@@ -2,7 +2,7 @@
 /*
   SiteNav: the main menu in the header, from the V2 mock-ups.
 
-  Plain labels from src/navigation.ts in Lobster Two, with a small mustard
+  Plain labels in Lobster Two (Erin edits them in Pages CMS, under "Menu"), with a small mustard
   sparkle between them wherever they all fit on one line. The page you're on is marked with
   aria-current="page" (for screen readers) plus mint text and an underline
   (for everyone else), so it doesn't rely on colour alone.
@@ -11,7 +11,7 @@
 
   Props: none.
 */
-import { MENU_ITEMS } from '../navigation';
+import { MENU } from '../site-pages';
 
 // "/products" and "/products/" are the same page. Blog posts count as "Blog".
 const normalise = (path: string) => (path.endsWith('/') ? path : `${path}/`);
@@ -20,9 +20,9 @@ const isCurrent = (href: string) => currentPath === href || (href === '/blog/' &
 ---
 
 <nav class="site-nav" aria-label="Main">
-  <ul class:list={['site-nav__list', { 'site-nav__list--short': MENU_ITEMS.length <= 4 }]}>
+  <ul class:list={['site-nav__list', { 'site-nav__list--short': MENU.length <= 4 }]}>
     {
-      MENU_ITEMS.map((item) => (
+      MENU.map((item) => (
         <li class="site-nav__item">
           <a class="site-nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
             {item.label}

@@ -8,17 +8,19 @@
   straight and easy to read. It stretches to fit whatever is inside, from
   phones to wide screens.
 
-  Black text passes on every pastel (10:1 or more).
+  Text is black on light colours and warm white on dark ones (surfaceClass).
 
   Props:
-    colour  (optional) "mint" (default), "butter", "green" or "pink".
+    colour  (optional) Any colour in src/colours.ts. Default "mint".
     class   (optional) Extra class for spacing and layout.
     flatOnPhones (optional) true: a gentler slant on phones. The slant is a
             percentage of the height, so a tall panel on a phone slants a lot.
   Slot: the panel's content.
 */
+import { surfaceClass, type Colour } from '../colours';
+
 interface Props {
-  colour?: 'mint' | 'butter' | 'green' | 'pink';
+  colour?: Colour;
   class?: string;
   flatOnPhones?: boolean;
 }
@@ -31,7 +33,7 @@ const phonePoints = '2,5 98,1 97,96 4,99';
 
 <div
   {...rest}
-  class:list={['slanted-panel', 'surface-light', { 'slanted-panel--flat-phones': flatOnPhones }, className]}
+  class:list={['slanted-panel', surfaceClass(colour), { 'slanted-panel--flat-phones': flatOnPhones }, className]}
   style={`--panel-colour: var(--colour-${colour});`}
 >
   <svg class="slanted-panel__shape slanted-panel__shape--wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">

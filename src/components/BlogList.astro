@@ -1,0 +1,71 @@
+---
+/*
+  BlogList: every published post, newest first, with a search box
+  (V2 mock-up). Shown on the blog page, after any sections Erin adds to it.
+
+  Posts are Markdown files in src/content/blog/, edited in Pages CMS. The
+  search is the same one the directory pages use (DirectorySearch.astro).
+  Without JavaScript every post shows and the search box is hidden.
+
+  Props: none.
+*/
+import { getCollection } from 'astro:content';
+import BlogCard from './BlogCard.astro';
+import DirectorySearch from './DirectorySearch.astro';
+import Starburst from './Starburst.astro';
+
+const posts = (await getCollection('blog', ({ data }) => data.published)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<Starburst class="blog__star blog__star--white" shape="atomic" />
+{
+  posts.length === 0 ? (
+    <p class="blog__none">There are no posts yet. Please check back soon.</p>
+  ) : (
+    <div class="blog">
+      <DirectorySearch label="Search articles" noun="article" plural="articles" id="blog-search">
+        <ul class="blog__list">
+          {posts.map((post) => (
+            <li data-search-item data-text={`${post.data.title} ${post.data.summary}`.toLowerCase()}>
+              <BlogCard post={post} />
+            </li>
+          ))}
+        </ul>
+      </DirectorySearch>
+    </div>
+  )
+}
+
+<style>
+  .blog {
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+
+  .blog__list {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog__list li {
+    max-width: none;
+  }
+
+  .blog__none {
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .blog__star {
+    position: absolute;
+    top: -2rem;
+    left: 0;
+    width: 4rem;
+    color: var(--colour-warm-white);
+  }
+</style>

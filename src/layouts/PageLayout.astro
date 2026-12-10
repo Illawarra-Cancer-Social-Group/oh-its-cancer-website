@@ -1,6 +1,6 @@
 ---
 /*
-  PageLayout: the page design for every inner page (V2 mock-ups):
+  PageLayout: the design of every page except Home (V2 mock-ups):
   a tilted banner at the top, tucked over a framed content panel.
 
   Usage:
@@ -16,6 +16,8 @@
     narrow       (optional) true for a narrower panel, e.g. blog posts.
     stage        (optional) true to put the theatre lights and rigging across the top of the
                  panel (Products and People). The search box sits in the empty space inside it.
+    stageClear   (optional) true when the search box isn't the first thing in the panel: the
+                 content then starts below the rigging.
     stageCeiling (optional) A different rigging picture for this page. Default: the shared one.
     stageBase    (optional) A picture for the bottom of the panel. Not used at the moment.
 
@@ -27,6 +29,7 @@ import type { ComponentProps } from 'astro/types';
 import BaseLayout from './BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
 import StageBackdrop from '../components/StageBackdrop.astro';
+import { surfaceClass } from '../colours';
 import defaultCeiling from '../assets/stage/stage-ceiling.webp';
 
 type BannerProps = ComponentProps<typeof PageBanner>;
@@ -38,11 +41,12 @@ interface Props {
   panel?: 'warm-white' | 'butter' | 'maroon';
   narrow?: boolean;
   stage?: boolean;
+  stageClear?: boolean;
   stageCeiling?: ImageMetadata;
   stageBase?: ImageMetadata;
 }
 
-const { title, description, banner, panel = 'warm-white', narrow = false, stage = false, stageCeiling = defaultCeiling, stageBase } = Astro.props;
+const { title, description, banner, panel = 'warm-white', narrow = false, stage = false, stageClear = false, stageCeiling = defaultCeiling, stageBase } = Astro.props;
 const hasBeside = Astro.slots.has('beside');
 ---
 
@@ -54,7 +58,7 @@ const hasBeside = Astro.slots.has('beside');
     </div>
 
     <div
-      class:list={['page__panel', `page__panel--${panel}`, panel === 'maroon' ? 'surface-dark' : 'surface-light', { 'page__panel--narrow': narrow, 'page__panel--stage': stage }]}
+      class:list={['page__panel', `page__panel--${panel}`, surfaceClass(panel), { 'page__panel--narrow': narrow, 'page__panel--stage': stage, 'page__panel--stage-clear': stage && stageClear }]}
     >
       {stage && <StageBackdrop ceiling={stageCeiling} base={stageBase} />}
       <div class:list={['page__content', { 'page__content--stage': stage }]}>
@@ -106,7 +110,6 @@ const hasBeside = Astro.slots.has('beside');
   }
   .page__panel--maroon {
     background-color: var(--colour-maroon);
-    color: var(--colour-text-on-dark);
   }
 
   /* The panel's padding lives here, so the rigging can run right to the panel's edges */
@@ -135,6 +138,17 @@ const hasBeside = Astro.slots.has('beside');
 
   .page__content--stage {
     padding-block-start: calc(var(--tuck) + 0.229 * var(--stage-width));
+  }
+
+  /* Something else comes before the search box: start below the whole picture, which is
+     0.388 times as tall as it is wide, and put the search box back to normal */
+  .page__panel--stage-clear {
+    --search-space-left: 0px;
+    --search-space-width: 100%;
+    --search-space-height: 0px;
+  }
+  .page__panel--stage-clear > .page__content--stage {
+    padding-block-start: calc(var(--tuck) + 0.388 * var(--stage-width) + var(--space-l));
   }
 
   /* Blog posts: half-width banner with the picture beside it */

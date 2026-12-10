@@ -1,22 +1,29 @@
 ---
 /*
-  SectionCards: the four photo-print cards on the home page linking to
-  About us, Products, People and Connect (V2 mock-up).
+  SectionCards: the photo-print cards on the home page, each linking to
+  another page (V2 mock-up).
 
   Each whole card is one link (AGENTS.md, section 5). The plain label is
   large and the theatre name small, so the card names match the menu.
-  Labels, theatre names, colours and pictures come from src/navigation.ts:
-  any menu item with a theatre name gets a card.
+  Erin picks the pages in Pages CMS. Each card uses that page's menu label,
+  theatre name, colour and picture. Unpublished pages, and the blog until it
+  has a post, are left out (src/site-pages.ts).
+  The cards always sit on a black band (see PageSections.astro).
 
   The pictures are decoration (alt=""). Cards tilt a little, alternating,
   and straighten up when you point at them (not under reduced motion).
 
-  Props: none.
+  Props (filled in from the page's file in src/content/pages/):
+    cards  (required) The names of the pages' files, e.g. "about".
 */
 import { Image } from 'astro:assets';
-import { NAV_ITEMS } from '../navigation';
+import { cardPages } from '../site-pages';
 
-const cards = NAV_ITEMS.filter((item) => item.theatreName);
+interface Props {
+  cards: string[];
+}
+
+const cards = cardPages(Astro.props.cards);
 const tilts = [-2.5, 2, -1.5, 3];
 ---
 
@@ -25,14 +32,14 @@ const tilts = [-2.5, 2, -1.5, 3];
     {
       cards.map((item, i) => (
         <li style={`--tilt: ${tilts[i % tilts.length]}deg; --card-colour: var(--colour-${item.colour});`}>
-          <a class="section-card surface-light" href={item.href}>
+          <a class="section-card" href={item.href}>
             <span class="section-card__art">
               {item.illustration && (
                 <Image class="section-card__img" src={item.illustration} alt="" widths={[200, 400]} sizes="9rem" />
               )}
             </span>
             <span class="section-card__label">{item.label}</span>
-            <span class="section-card__theatre caps-label">{item.theatreName}</span>
+            {item.theatreName && <span class="section-card__theatre caps-label">{item.theatreName}</span>}
           </a>
         </li>
       ))

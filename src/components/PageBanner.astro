@@ -10,26 +10,29 @@
     title         (required) The page heading, e.g. "Who’s behind the curtain".
     eyebrow       (optional) Small line above it, e.g. "About us".
     intro         (optional) One or two short sentences under the heading.
-    colour        (optional) "mint", "butter", "green" or "pink". Default "mint".
-    illustration  (optional) Decoration image from src/assets/ (alt="").
+    colour        (optional) Any colour in src/colours.ts. Default "mint".
+    illustration  (optional) An image from src/assets/.
+    illustrationAlt (optional) What it shows. Blank (the default) if it's only decoration.
     side          (optional) Which side the illustration sits: "right" (default) or "left".
     width         (optional) "full" (default) or "half" (blog posts, with a picture beside it).
 */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import type { Colour } from '../colours';
 import SlantedPanel from './SlantedPanel.astro';
 
 interface Props {
   title: string;
   eyebrow?: string;
   intro?: string;
-  colour?: 'mint' | 'butter' | 'green' | 'pink';
+  colour?: Colour;
   illustration?: ImageMetadata;
+  illustrationAlt?: string;
   side?: 'left' | 'right';
   width?: 'full' | 'half';
 }
 
-const { title, eyebrow, intro, colour = 'mint', illustration, side = 'right', width = 'full' } = Astro.props;
+const { title, eyebrow, intro, colour = 'mint', illustration, illustrationAlt = '', side = 'right', width = 'full' } = Astro.props;
 // Wide pictures (like the car) get more room than tall ones (like the speaker box)
 const wideArt = illustration ? illustration.width / illustration.height > 1.6 : false;
 ---
@@ -40,7 +43,7 @@ const wideArt = illustration ? illustration.width / illustration.height > 1.6 : 
 >
   {
     illustration && (
-      <Image class="page-banner__art" src={illustration} alt="" widths={[200, 400, 600]} sizes="14rem" />
+      <Image class="page-banner__art" src={illustration} alt={illustrationAlt} widths={[200, 400, 600]} sizes="14rem" />
     )
   }
   <div class="page-banner__text">
