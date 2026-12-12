@@ -604,7 +604,7 @@ Rules:
 
 ### Monthly link check
 
-`.github/workflows/link-check.yml` runs `.github/scripts/check-links.mjs` on the 1st of each month (about 8am on the 2nd, Sydney time), and on demand from the Actions tab. Built Dec 2026. Monthly, not weekly (Abby's decision: weekly emails get ignored).
+`.github/workflows/link-check.yml` runs `.github/scripts/check-links.mjs` on the 1st of each month (about 8am on the 2nd, Sydney time), and on demand from the Actions tab. Built Dec 2026. **The monthly run is switched off for now** (Abby's decision): the `schedule` lines are commented out. Turn it on before handover by removing the `# ` from those two lines. Monthly, not weekly (Abby's decision: weekly emails get ignored).
 
 - Checks the `url` of every published listing. Plain Node.js, no packages.
 - Broken links go into **one** issue, labelled `broken-links` and assigned to the usernames in `LINK_CHECK_ASSIGNEES` in the workflow file. Assigning sends GitHub's email. Later months update that issue and add a comment (another email), never a second issue. When everything works again, the check closes the issue itself. No broken links and no open issue means no email.
@@ -661,7 +661,7 @@ Stop and get help if a pull request:
 
 ### Accounts and access
 - **GitHub organisation (build phase):** Abby created and owns the organisation. Erin is not added during the build, to keep setup detail off her plate.
-- **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. Change `LINK_CHECK_ASSIGNEES` in `.github/workflows/link-check.yml` to Erin's GitHub username. Abby stays on as the second owner (backup) until Erin chooses to remove her.
+- **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. Turn on the monthly link check (uncomment `schedule` in `.github/workflows/link-check.yml`) and change `LINK_CHECK_ASSIGNEES` in `.github/workflows/link-check.yml` to Erin's GitHub username. Abby stays on as the second owner (backup) until Erin chooses to remove her.
 - **Cloudflare account:** Abby sets it up during the build and adds the domain (nameservers changed at VentraIP). At handover, Abby invites Erin as a Super Administrator and stays on as the backup, the same pattern as GitHub. Cloudflare allows multiple members on the free plan.
 - **Handover notes must include short, step-by-step instructions for Erin to:**
   - add a new person as an owner in GitHub

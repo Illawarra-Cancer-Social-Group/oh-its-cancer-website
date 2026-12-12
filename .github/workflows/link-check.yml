@@ -3,14 +3,16 @@
 # and assigns it to the people below, so GitHub emails them.
 # The script is .github/scripts/check-links.mjs. It needs no packages.
 #
-# To run it now: GitHub > Actions > Monthly link check > Run workflow.
+# To run it once by hand (works even while the monthly run is off): GitHub > Actions > Monthly link check > Run workflow.
 
 name: Monthly link check
 
 on:
-  schedule:
-    # 9pm UTC on the 1st = 7am or 8am on the 2nd in Sydney.
-    - cron: '0 21 1 * *'
+  # THE MONTHLY RUN IS OFF FOR NOW (Abby, Dec 2026).
+  # To turn it on, remove the "# " from the start of the next two lines.
+  # 9pm UTC on the 1st = 7am or 8am on the 2nd in Sydney.
+  # schedule:
+  #   - cron: '0 21 1 * *'
   workflow_dispatch:
 
 permissions:
