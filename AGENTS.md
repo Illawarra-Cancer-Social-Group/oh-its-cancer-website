@@ -569,7 +569,7 @@ If donations are added later:
 - Products and People pages each have intro copy at the top of LINKS.odt.
 - **Images:** Erin may swap images during review. Treat these as content changes: new master files in `src/assets/`, processed as in section 5.
 - **Still needed from Erin:** see `CONTENT-TODO.md` in the repo root. Don't fill these in.
-- **Still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
+- **Still to build before handover (Abby):** connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
 - **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).
 - **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
@@ -601,7 +601,18 @@ Rules:
   - reduced motion turned on
   - the Cloudflare preview link on a real phone
   - after a change to the search: a screen reader (VoiceOver on iPhone is fine) announces the results count
-- A scheduled GitHub Action checks external listing links monthly and opens an issue listing broken ones. **Not built yet** (still to build before handover, see section 8).
+
+### Monthly link check
+
+`.github/workflows/link-check.yml` runs `.github/scripts/check-links.mjs` on the 1st of each month (about 8am on the 2nd, Sydney time), and on demand from the Actions tab. Built Dec 2026. Monthly, not weekly (Abby's decision: weekly emails get ignored).
+
+- Checks the `url` of every published listing. Plain Node.js, no packages.
+- Broken links go into **one** issue, labelled `broken-links` and assigned to the usernames in `LINK_CHECK_ASSIGNEES` in the workflow file. Assigning sends GitHub's email. Later months update that issue and add a comment (another email), never a second issue. When everything works again, the check closes the issue itself. No broken links and no open issue means no email.
+- To avoid false alarms: sites that block robots (401, 403, 429, 999) are not reported. "Page not found" (404, 410) and "address no longer exists" are reported straight away. Timeouts, server errors and certificate problems are checked again 15 minutes later and only reported if they still fail, under a softer "check these yourself" heading.
+- The issue text is written for Erin: which listing, what's wrong and how to fix it in Pages CMS.
+- `LINK_CHECK_ASSIGNEES` is Abby (`CleverLittleSchmidt`) during the build. **At handover, change it to Erin's username** (she must be in the organisation first).
+- GitHub pauses scheduled workflows in a public repo after 60 days with no commits. Erin's CMS edits count as commits. If it gets paused, GitHub emails a warning: turn it back on under Actions > Monthly link check > Enable workflow.
+- Test without touching GitHub: `node .github/scripts/check-links.mjs --dry-run`.
 
 ---
 
@@ -650,7 +661,7 @@ Stop and get help if a pull request:
 
 ### Accounts and access
 - **GitHub organisation (build phase):** Abby created and owns the organisation. Erin is not added during the build, to keep setup detail off her plate.
-- **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. Abby stays on as the second owner (backup) until Erin chooses to remove her.
+- **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. Change `LINK_CHECK_ASSIGNEES` in `.github/workflows/link-check.yml` to Erin's GitHub username. Abby stays on as the second owner (backup) until Erin chooses to remove her.
 - **Cloudflare account:** Abby sets it up during the build and adds the domain (nameservers changed at VentraIP). At handover, Abby invites Erin as a Super Administrator and stays on as the backup, the same pattern as GitHub. Cloudflare allows multiple members on the free plan.
 - **Handover notes must include short, step-by-step instructions for Erin to:**
   - add a new person as an owner in GitHub
@@ -667,7 +678,7 @@ Stop and get help if a pull request:
 3. Run `npm audit` and fix anything high or critical.
 4. Log in to Pages CMS and make a test edit.
 5. Check the domain renewal date and the card on file.
-6. Review the broken-link issues from the monthly checker.
+6. Check the monthly link check is still turned on (Actions tab) and any open broken-links issue is dealt with.
 7. Confirm 2FA, recovery codes and the backup owner are still current.
 
 ---
@@ -685,4 +696,5 @@ Stop and get help if a pull request:
 - **Keep 2FA on** for GitHub and Cloudflare. These two logins control the site. Keep your recovery codes somewhere safe.
 - **Have a backup person.** Abby is your backup owner for now. If you want someone else, add them as an owner in GitHub and a Super Administrator in Cloudflare first, then remove Abby. The handover notes show you how.
 - **A pull request that changes tests or settings files is a red flag.** See "Red flags in a pull request" in section 11.
+- **Broken link emails:** once a month GitHub checks every listing's web address. If any are broken, you get one email with the list and how to fix each one in the CMS. Fix them in the CMS when you can. The issue closes itself once they all work.
 - **Once a year**, do the check-up in section 11, or ask someone to.
