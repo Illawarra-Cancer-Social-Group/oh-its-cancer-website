@@ -32,7 +32,7 @@ A finished, accessible (WCAG 2.2 AA) static website that Erin can run without a 
 
 1. **Try the CMS for real** once this is merged. The pull request "CMS: pages and navigation" has the checklist. The forms haven't been used in Pages CMS itself yet.
 2. **Monthly broken-link checker:** a scheduled GitHub Action (`AGENTS.md` section 9).
-3. **Domain:** connect Erin's domain, then set `site` in `astro.config.mjs`.
+3. **Domain:** done. itscancer.org.au is live, and `site` in `astro.config.mjs` is set.
 4. **Handover notes for Erin:** short, step by step (`AGENTS.md` section 11 lists what they must cover).
 
 ## Good to know

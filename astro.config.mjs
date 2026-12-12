@@ -6,7 +6,6 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   output: 'static',
 
-  // [PLACEHOLDER: the live web address, e.g. 'https://example.org.au'.
-  // Add it once the domain is chosen. Astro uses it for full links in the sitemap and social previews.]
-  // site: '',
+  // The live web address. Astro uses it for full links (sitemap, social previews).
+  site: 'https://itscancer.org.au',
 });

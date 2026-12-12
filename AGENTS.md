@@ -569,7 +569,7 @@ If donations are added later:
 - Products and People pages each have intro copy at the top of LINKS.odt.
 - **Images:** Erin may swap images during review. Treat these as content changes: new master files in `src/assets/`, processed as in section 5.
 - **Still needed from Erin:** see `CONTENT-TODO.md` in the repo root. Don't fill these in.
-- **Still to build before handover (Abby):** connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
+- **Domain:** live at https://itscancer.org.au and www (connected 12 Dec 2026). Erin's other domains (itscancer.au, itscancer.com.au, itscancer.online) redirect to it. `site` in `astro.config.mjs` is set to `https://itscancer.org.au`.
 - **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).
 - **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
