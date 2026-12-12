@@ -7,5 +7,5 @@ links:
     page: src/content/pages/people.yml
   - label: Connect
     page: src/content/pages/connect.yml
-  - label: Blog
+  - label: Stories
     page: src/content/pages/blog.yml

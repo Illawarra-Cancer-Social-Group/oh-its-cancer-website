@@ -13,7 +13,7 @@ A finished, accessible (WCAG 2.2 AA) static website that Erin can run without a 
 - **About:** Erin's story beside a theatre photo.
 - **Products and People:** listings grouped by category, with a search box inside the theatre rigging. Listing summaries are optional.
 - **Connect:** email button and Facebook group link.
-- **Blog:** no posts yet, so it's hidden from the menus. It comes back by itself when the first post is published.
+- **Stories (the blog, theatre name "The Green Room"):** no posts yet, so it's hidden from the menus. It comes back by itself when the first post is published.
 - Words still needed from Erin are in `CONTENT-TODO.md`.
 
 ## Main files
