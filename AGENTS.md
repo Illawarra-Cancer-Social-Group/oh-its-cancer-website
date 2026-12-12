@@ -70,7 +70,7 @@ The design and features are set by Erin. Don't suggest design, UX or feature imp
 | Hosting | Cloudflare Workers with static assets (free plan) | Cloudflare recommends this over Cloudflare Pages for new sites; same free terms. Static file requests are free and unlimited, so bot traffic costs nothing. Builds run through Workers Builds, connected to the GitHub organisation. Chosen over Netlify (Nov 2026) because Netlify's free plan caps publishes and pauses the site when credits run out |
 | Domain and DNS | Domain registered at VentraIP (Erin owns it). DNS hosted on Cloudflare | Nameservers at VentraIP point to Cloudflare. Registration stays at VentraIP |
 | Repo | GitHub organisation, public repo | Created and owned by Abby during the build. Erin joins as an owner at handover (see "Accounts and access" in section 11). Rulesets protect `main`; bypass list is the Pages CMS GitHub App only |
-| Contact | `mailto:` link ("Email us") and Facebook group link | No Instagram. No forms. Email: itscancer@outlook.com |
+| Contact | `mailto:` link ("Email us") and Facebook group link | No Instagram. No forms. Email: its_cancer@outlook.com |
 | Fonts | Self-hosted `.woff2` files in `public/fonts/` | Atkinson Hyperlegible Next (body), Lobster Two (big headings and the menus), Yellowtail (short script words). See "Typography" in section 6 |
 | Tests | Playwright + `@axe-core/playwright` | Run on every page, every pull request |
 
@@ -211,7 +211,7 @@ The hero backgrounds (`hero-bg-desktop.jpg` and `hero-bg-mobile.jpg`) are finish
 
 ### Cognitive load
 - Plain language. Short sentences and paragraphs.
-- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About us, Products, People, Connect, and Blog once there's a published post. On small screens the links are centred and wrap onto more rows, never hidden behind a menu button.
+- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About us, Products, People, Connect, and Stories (the blog) once there's a published post. The blog's menu label is "Stories" and its theatre name is "The Green Room" (Dec 2026; "Stories" awaiting Erin's confirmation). "The Green Room" is a theatre name, so it never goes in the menu. On small screens the links are centred and wrap onto more rows, never hidden behind a menu button.
 - **Theatre names and plain labels:** on the Home section cards the plain label is large and the theatre name small (for example "Products" large, "Costuming" small), so the card names match the menu (V2, Dec 2026). Both are always visible, and both are in the card's link name ("Products Costuming"). On the pages themselves, the theatre name is a small line above the `<h1>`, not part of it.
 - Explain jargon and slang the first time it appears (for example, "Chookas!" = theatre slang for "good luck").
 
@@ -384,7 +384,7 @@ Only the panel frames tilt. Text inside them sits level. Tilts flatten under 640
 | Products | Costuming | Directory | Monster hand | Butter |
 | People | Props | Directory | Masks | Pink |
 | Connect | Rehearsals | Contact | Notepad | Green |
-| Blog | None (decided Dec 2026) | Blog index and posts | Red Cadillac | Pink |
+| Stories (the blog) | The Green Room | Blog index and posts | Red Cadillac | Pink |
 
 ---
 
@@ -534,7 +534,7 @@ Mostly text articles with some images.
 
 ### Contact (Connect page)
 
-- An "Email us" button: a normal `mailto:` link to Erin's site email itscancer@outlook.com (Erin may change it later).
+- An "Email us" button: a normal `mailto:` link to Erin's site email its_cancer@outlook.com (Erin may change it later).
 - A link to the Facebook group, "Join our Facebook group": https://www.facebook.com/groups/454271693984348. No Instagram anywhere on the site (Erin, Dec 2026).
 - Both are in the Connect page's `LinkCards` section, so Erin edits them on that page in the CMS.
 - No phone numbers. No forms.
@@ -551,7 +551,7 @@ Mostly text articles with some images.
 | Products | Costuming | Directory listings with search |
 | People | Props | Directory listings with search |
 | Connect | Rehearsals | "Email us" mailto link and Facebook group link |
-| Blog | | Blog index and posts |
+| Stories (the blog) | The Green Room | Blog index and posts |
 
 ### Not included (Erin may add these herself after handover)
 Forms, organisation registration and listing fees, donations, map, events, registry, site-wide search, directory filters.
@@ -571,7 +571,7 @@ If donations are added later:
 - **Still needed from Erin:** see `CONTENT-TODO.md` in the repo root. Don't fill these in.
 - **Still to build before handover (Abby):** the monthly broken-link checker (section 9), and connecting Erin's domain (not set up yet; set `site` in `astro.config.mjs` once it is).
 - **Images:** Erin supplies all images, including any new stage art. Abby doesn't create them (decided 6 Dec 2026).
-- **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog has no theatre name, uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
+- **Resolved (Dec 2026):** About page copy and illustration (speaker box, plus theatre photo); Blog uses pink and the red Cadillac; "@hesimplegiftofabag" and the unclosed bracket in "Our Mob and Cancer" are fixed.
 
 ### Content notes
 - Spell check before go-live, but company names often have unusual spelling on purpose: check each against the company's own site before changing it.

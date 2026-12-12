@@ -14,7 +14,7 @@ sections:
     cards:
       - heading: Email us
         button: Send email
-        link: mailto:itscancer@outlook.com
+        link: mailto:its_cancer@outlook.com
       - heading: Follow us
         button: Join our Facebook group
         link: https://www.facebook.com/groups/454271693984348

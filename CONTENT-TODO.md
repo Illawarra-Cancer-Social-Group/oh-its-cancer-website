@@ -5,8 +5,8 @@ Nothing here stops the site working. Do these in any order, a few at a time. Del
 ## Page wording
 
 - [ ] **People page intro:** one or two sentences for the top of the People page. (The Products page already has one.)
-- [ ] **Blog name:** the menu says "Blog" for now. Do you want a different name?
-- [ ] **Blog posts:** at least one real post. "Blog" stays out of the menu until the first post is published, then shows up by itself.
+- [ ] **Blog name:** the menu and page heading say "Stories", with "The Green Room" as the theatre name (shown small above the heading and on the card). Is "Stories" OK? To change it, edit the **Title** on the blog page and the blog's **Menu** label in the CMS. Keep them the same.
+- [ ] **Blog posts:** at least one real post. "Stories" stays out of the menu until the first post is published, then shows up by itself.
 
 ## Please confirm
 
