@@ -1,0 +1,42 @@
+# Checks every listing's web address once a month.
+# If any are broken, it opens one GitHub issue (or updates the one already open)
+# and assigns it to the people below, so GitHub emails them.
+# The script is .github/scripts/check-links.mjs. It needs no packages.
+#
+# To run it once by hand (works even while the monthly run is off): GitHub > Actions > Monthly link check > Run workflow.
+
+name: Monthly link check
+
+on:
+  # THE MONTHLY RUN IS OFF FOR NOW (Abby, Dec 2026).
+  # To turn it on, remove the "# " from the start of the next two lines.
+  # 9pm UTC on the 1st = 7am or 8am on the 2nd in Sydney.
+  # schedule:
+  #   - cron: '0 21 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-links:
+    name: Check listing links
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # WHO GETS THE EMAIL: GitHub usernames, separated by commas.
+      # Each person must be a member of the GitHub organisation.
+      # At handover, change this to Erin's username (and keep or remove Abby's).
+      LINK_CHECK_ASSIGNEES: CleverLittleSchmidt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check every listing's web address
+        run: node .github/scripts/check-links.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
