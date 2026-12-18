@@ -1,6 +1,6 @@
-name: TEST listing
+name: AA_TEST listing
 summary: TEST summary
 url: https://www.cleverlittleschmidt.com
 category: src/content/categories/additional-support.yml
-published: false
+published: true
 lastChecked: 2026-12-18
