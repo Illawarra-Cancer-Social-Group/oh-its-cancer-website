@@ -1,11 +1,10 @@
 title: Stories
+published: false
 slug: blog
-theatreName: The Green Room
-description: Stories, tips and news from the It’s Cancer troupe.
 colour: pink
+theatreName: The Green Room
 illustration: /src/assets/illustrations/red-cadillac.png
 illustrationAlt: decorative
 bannerSide: right
 panel: butter
-sections: []
-published: true
+description: Stories, tips and news from the It’s Cancer troupe.
