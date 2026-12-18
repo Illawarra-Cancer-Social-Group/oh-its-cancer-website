@@ -20,7 +20,6 @@ sections:
       - src/content/pages/products.yml
       - src/content/pages/people.yml
       - src/content/pages/connect.yml
-      - src/content/pages/test-page.yml
     hidden: false
     _block: SectionCards
   - heading: Synopsis
