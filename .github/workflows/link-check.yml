@@ -28,7 +28,7 @@ jobs:
       # WHO GETS THE EMAIL: GitHub usernames, separated by commas.
       # Each person must be a member of the GitHub organisation.
       # At handover, change this to Erin's username (and keep or remove Abby's).
-      LINK_CHECK_ASSIGNEES: CleverLittleSchmidt
+      LINK_CHECK_ASSIGNEES: Its-cancer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
