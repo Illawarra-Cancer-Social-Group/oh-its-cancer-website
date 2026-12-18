@@ -40,7 +40,8 @@ const files = {
   'src/content/listings/zz-test-no-summary.yml':
     `name: "ZZ Test Listing"\nurl: "https://example.com/"\ncategory: ${category}\npublished: true\nlastChecked: 2026-01-01\n`,
 
-  // Pages and cards
+  // Pages and cards. The real blog page may be unpublished, so the copy has its own
+  'src/content/pages/blog.yml': pageFile({ title: 'Stories', slug: 'stories', colour: 'pink' }),
   'src/content/pages/index.yml': homeFile(['zz-test-page', 'blog', 'about']),
   'src/content/pages/zz-test-page.yml': pageFile({ title: 'ZZ Test Page', slug: 'zz-test-page', sections: everySection('mint') }),
   ...Object.fromEntries(

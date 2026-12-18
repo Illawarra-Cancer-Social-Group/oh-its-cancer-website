@@ -20,19 +20,25 @@ const hasPosts = (await getCollection('blog', ({ data }) => data.published)).len
 // ---------- Checks ----------
 
 const problems: string[] = [];
-const FIXED_PAGES = { index: 'Home page', blog: 'Blog page' };
+// Pages that can't be deleted, each with the web address it must keep.
+// The blog page's file is still called blog.yml, but its address is /stories/
+// (Abby, Dec 2026). Changing it means moving src/pages/stories/ to match.
+const FIXED_PAGES: Record<string, { slug: string; name: string }> = {
+  index: { slug: 'index', name: 'Home page' },
+  blog: { slug: 'stories', name: 'Blog page' },
+};
 
 for (const page of allPages) {
   const { slug, sections } = page.data;
   const file = `src/content/pages/${page.id}.yml`;
 
-  for (const [fixed, name] of Object.entries(FIXED_PAGES)) {
-    if (page.id === fixed && slug !== fixed) problems.push(`${file}: the ${name}'s web address must stay "${fixed}".`);
-    if (page.id !== fixed && slug === fixed) problems.push(`${file}: the web address "${slug}" is taken by the ${name}. Pick a different one.`);
+  for (const [id, fixed] of Object.entries(FIXED_PAGES)) {
+    if (page.id === id && slug !== fixed.slug) problems.push(`${file}: the ${fixed.name}'s web address must stay "${fixed.slug}".`);
+    if (page.id !== id && slug === fixed.slug) problems.push(`${file}: the web address "${slug}" is taken by the ${fixed.name}. Pick a different one.`);
   }
 
   const twin = allPages.find((other) => other.id < page.id && other.data.slug === slug);
-  if (twin && !(slug in FIXED_PAGES)) {
+  if (twin && !Object.values(FIXED_PAGES).some((fixed) => fixed.slug === slug)) {
     problems.push(`${file}: the web address "${slug}" is already used by the page "${twin.data.title}". Pick a different one.`);
   }
 

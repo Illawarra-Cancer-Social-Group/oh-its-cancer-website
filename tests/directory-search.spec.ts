@@ -25,7 +25,7 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const PAGES = [
   { path: '/products/', label: 'Search products', one: 'listing', many: 'listings', groups: true },
   { path: '/people/', label: 'Search people', one: 'listing', many: 'listings', groups: true },
-  { path: '/blog/', label: 'Search articles', one: 'article', many: 'articles', groups: false, site: FIXTURE_SITE },
+  { path: '/stories/', label: 'Search articles', one: 'article', many: 'articles', groups: false, site: FIXTURE_SITE },
 ];
 
 const items = (page: Page) => page.locator('[data-search-item]');

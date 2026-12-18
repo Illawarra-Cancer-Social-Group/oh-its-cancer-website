@@ -60,7 +60,7 @@ test.describe('Pages made in the CMS', () => {
   test('the Home cards are the pages chosen, in order, with their menu labels', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('.section-card');
-    expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(['/zz-test-page/', '/blog/', '/about/']);
+    expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(['/zz-test-page/', '/stories/', '/about/']);
     await expect(cards.locator('.section-card__label')).toHaveText(['ZZ Test Page Twenty!', 'Blog posts and news!', 'About us and friends']);
   });
 
@@ -147,6 +147,8 @@ test('unpublished pages and an empty blog are left out of the site, the menu and
   withBuild(
     {
       'src/content/pages/zz-draft.yml': pageFile({ title: 'ZZ Draft', slug: 'zz-draft', published: false }),
+      // A published blog page with no posts (the real one may be unpublished)
+      'src/content/pages/blog.yml': pageFile({ title: 'Stories', slug: 'stories', colour: 'pink' }),
       'src/content/pages/index.yml': homeFile(['zz-draft', 'about', 'blog']),
       'src/content/settings/navigation.yml': menuFile([
         ['Draft page', 'zz-draft'],
@@ -158,12 +160,12 @@ test('unpublished pages and an empty blog are left out of the site, the menu and
       expect(ok, output).toBe(true);
       expect(existsSync(join(dir, 'dist', 'zz-draft'))).toBe(false);
       // The blog page itself is always there, but nothing links to it until there's a post
-      expect(existsSync(join(dir, 'dist', 'blog', 'index.html'))).toBe(true);
-      const hasPosts = existsSync(join(dir, 'dist', 'blog')) && /href="\/blog\/[^"]+"/.test(readFileSync(join(dir, 'dist', 'blog', 'index.html'), 'utf8'));
+      expect(existsSync(join(dir, 'dist', 'stories', 'index.html'))).toBe(true);
+      const hasPosts = /href="\/stories\/[^"]+"/.test(readFileSync(join(dir, 'dist', 'stories', 'index.html'), 'utf8'));
       const home = readFileSync(join(dir, 'dist', 'index.html'), 'utf8');
       expect(home).not.toContain('/zz-draft/');
       expect(home).toContain('href="/about/"');
-      expect(home.includes('href="/blog/"')).toBe(hasPosts);
+      expect(home.includes('href="/stories/"')).toBe(hasPosts);
       expect(output).toContain('"Draft page" is left out');
     },
   );
@@ -204,6 +206,17 @@ test.describe('Mistakes stop the build with a plain-English message', () => {
         'zz-home-too.yml: the web address "index" is taken by the Home page',
         'index.yml: a card points to a page that doesn\'t exist ("zz-no-card")',
         'navigation.yml: the menu link "Nowhere" points to a page that doesn\'t exist ("zz-no-page")',
+      ],
+    ],
+    [
+      'the blog page moved off its address, and another page taking it',
+      {
+        'src/content/pages/blog.yml': pageFile({ title: 'Stories', slug: 'blog' }),
+        [FILE]: pageFile({ ...good, slug: 'stories' }),
+      },
+      [
+        'blog.yml: the Blog page\'s web address must stay "stories"',
+        `${FILE}: the web address "stories" is taken by the Blog page`,
       ],
     ],
     [
