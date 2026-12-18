@@ -8,11 +8,12 @@
 name: Monthly link check
 
 on:
-  # THE MONTHLY RUN IS OFF FOR NOW (Abby, Dec 2026).
-  # To turn it on, remove the "# " from the start of the next two lines.
+  # The monthly run is ON (turned on at handover, Dec 2026).
+  # To turn it off without editing this file: GitHub > Actions > Monthly link check
+  # > the "..." button > Disable workflow. Enable workflow turns it back on.
   # 9pm UTC on the 1st = 7am or 8am on the 2nd in Sydney.
-  # schedule:
-  #   - cron: '0 21 1 * *'
+  schedule:
+    - cron: '0 21 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -27,8 +28,8 @@ jobs:
     env:
       # WHO GETS THE EMAIL: GitHub usernames, separated by commas.
       # Each person must be a member of the GitHub organisation.
-      # At handover, change this to Erin's username (and keep or remove Abby's).
-      LINK_CHECK_ASSIGNEES: CleverLittleSchmidt
+      # Erin only, since handover (Dec 2026).
+      LINK_CHECK_ASSIGNEES: Its-Cancer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -604,13 +604,13 @@ Rules:
 
 ### Monthly link check
 
-`.github/workflows/link-check.yml` runs `.github/scripts/check-links.mjs` on the 1st of each month (about 8am on the 2nd, Sydney time), and on demand from the Actions tab. Built Dec 2026. **The monthly run is switched off for now** (Abby's decision): the `schedule` lines are commented out. Turn it on before handover by removing the `# ` from those two lines. Monthly, not weekly (Abby's decision: weekly emails get ignored).
+`.github/workflows/link-check.yml` runs `.github/scripts/check-links.mjs` on the 1st of each month (about 8am on the 2nd, Sydney time), and on demand from the Actions tab. Built Dec 2026. **The monthly run is on** (turned on at handover, Dec 2026). To turn it off without a code change: Actions > Monthly link check > "..." > Disable workflow. Erin's handover guide has these steps. Monthly, not weekly (Abby's decision: weekly emails get ignored).
 
 - Checks the `url` of every published listing. Plain Node.js, no packages.
 - Broken links go into **one** issue, labelled `broken-links` and assigned to the usernames in `LINK_CHECK_ASSIGNEES` in the workflow file. Assigning sends GitHub's email. Later months update that issue and add a comment (another email), never a second issue. When everything works again, the check closes the issue itself. No broken links and no open issue means no email.
 - To avoid false alarms: sites that block robots (401, 403, 429, 999) are not reported. "Page not found" (404, 410) and "address no longer exists" are reported straight away. Timeouts, server errors and certificate problems are checked again 15 minutes later and only reported if they still fail, under a softer "check these yourself" heading.
 - The issue text is written for Erin: which listing, what's wrong and how to fix it in Pages CMS.
-- `LINK_CHECK_ASSIGNEES` is Abby (`CleverLittleSchmidt`) during the build. **At handover, change it to Erin's username** (she must be in the organisation first).
+- `LINK_CHECK_ASSIGNEES` is Erin (`Its-Cancer`) only, since handover in Dec 2026 (Abby asked to be taken off). She must be a member of the organisation, or GitHub can't assign the issue to her.
 - GitHub pauses scheduled workflows in a public repo after 60 days with no commits. Erin's CMS edits count as commits. If it gets paused, GitHub emails a warning: turn it back on under Actions > Monthly link check > Enable workflow.
 - Test without touching GitHub: `node .github/scripts/check-links.mjs --dry-run`.
 
@@ -661,7 +661,7 @@ Stop and get help if a pull request:
 
 ### Accounts and access
 - **GitHub organisation (build phase):** Abby created and owns the organisation. Erin is not added during the build, to keep setup detail off her plate.
-- **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. Turn on the monthly link check (uncomment `schedule` in `.github/workflows/link-check.yml`) and change `LINK_CHECK_ASSIGNEES` in `.github/workflows/link-check.yml` to Erin's GitHub username. Abby stays on as the second owner (backup) until Erin chooses to remove her.
+- **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. The monthly link check is on and `LINK_CHECK_ASSIGNEES` is Erin's username (done Dec 2026, PR 23). Abby stays on as the second owner (backup) until Erin chooses to remove her.
 - **Cloudflare account:** Abby sets it up during the build and adds the domain (nameservers changed at VentraIP). At handover, Abby invites Erin as a Super Administrator and stays on as the backup, the same pattern as GitHub. Cloudflare allows multiple members on the free plan.
 - **Handover notes must include short, step-by-step instructions for Erin to:**
   - add a new person as an owner in GitHub
