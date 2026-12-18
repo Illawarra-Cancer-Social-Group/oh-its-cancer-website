@@ -6,4 +6,4 @@ image: /src/assets/blog/explosion.png
 imageAlt: decorative
 published: true
 ---
-type the content in here
+type the **content** in ~~here~~
