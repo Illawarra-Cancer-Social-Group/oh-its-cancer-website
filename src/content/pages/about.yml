@@ -40,6 +40,11 @@ sections:
     surface: maroon
     hidden: false
     _block: SplitTextImage
+  - cards:
+      - src/content/pages/blog.yml
+      - src/content/pages/connect.yml
+    hidden: false
+    _block: SectionCards
 colour: butter
 theatreName: The Program
 intro: "This is banner text, I changed the page colour to butter from mint. "
