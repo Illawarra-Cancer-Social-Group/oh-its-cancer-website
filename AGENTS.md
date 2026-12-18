@@ -522,8 +522,8 @@ Mostly text articles with some images.
 | `title` | text | yes | The post's `<h1>` |
 | `date` | date | yes | Shown on the post and the index. Newest first |
 | `summary` | text, max 40 words | yes | Shown on the blog index |
-| `image` | image | no | Main image. Saves to `src/assets/` |
-| `imageAlt` | text | yes if `image` is set | |
+| `image` | image | yes | Main image, shown on the card and the post. Saves to `src/assets/`. Required since Dec 2026: without it the yellow "image needed" box showed |
+| `imageAlt` | text | yes | |
 | `body` | rich text (Markdown) | yes | Headings inside posts start at `<h2>` |
 | `published` | true/false | yes | Unpublished posts never build |
 
