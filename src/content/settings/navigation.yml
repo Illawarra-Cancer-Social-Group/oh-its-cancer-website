@@ -7,5 +7,3 @@ links:
     page: src/content/pages/people.yml
   - label: Connect
     page: src/content/pages/connect.yml
-  - label: test
-    page: src/content/pages/test-page.yml
