@@ -211,7 +211,7 @@ The hero backgrounds (`hero-bg-desktop.jpg` and `hero-bg-mobile.jpg`) are finish
 
 ### Cognitive load
 - Plain language. Short sentences and paragraphs.
-- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About us, Products, People, Connect, and Stories (the blog) once there's a published post. The blog's menu label is "Stories" and its theatre name is "The Green Room" (Dec 2026; "Stories" awaiting Erin's confirmation). "The Green Room" is a theatre name, so it never goes in the menu. On small screens the links are centred and wrap onto more rows, never hidden behind a menu button.
+- Navigation is the same on every page, with the same names. Erin edits it in the CMS (see "Navigation" in section 7). Labels are plain words only, never theatre names. At launch: About us, Products, People, Connect, and Stories (the blog) once there's a published post. The blog's menu label is "Stories" and its theatre name is "The Green Room" (confirmed by Erin, Dec 2026; she can rename it in the CMS). "The Green Room" is a theatre name, so it never goes in the menu. On small screens the links are centred and wrap onto more rows, never hidden behind a menu button.
 - **Theatre names and plain labels:** on the Home section cards the plain label is large and the theatre name small (for example "Products" large, "Costuming" small), so the card names match the menu (V2, Dec 2026). Both are always visible, and both are in the card's link name ("Products Costuming"). On the pages themselves, the theatre name is a small line above the `<h1>`, not part of it.
 - Explain jargon and slang the first time it appears (for example, "Chookas!" = theatre slang for "good luck").
 
@@ -662,22 +662,23 @@ Stop and get help if a pull request:
 ### Accounts and access
 - **GitHub organisation (build phase):** Abby created and owns the organisation. Erin is not added during the build, to keep setup detail off her plate.
 - **At handover:** add Erin as an organisation owner, change the billing/contact email to Erin's, and confirm Erin can log in with 2FA. The monthly link check is on and `LINK_CHECK_ASSIGNEES` is Erin's username (done Dec 2026, PR 23). Abby stays on as the second owner (backup) until Erin chooses to remove her.
-- **Cloudflare account:** Abby sets it up during the build and adds the domain (nameservers changed at VentraIP). At handover, Abby invites Erin as a Super Administrator and stays on as the backup, the same pattern as GitHub. Cloudflare allows multiple members on the free plan.
+- **Cloudflare account:** the site was built in Abby's own Cloudflare account, which also holds her other clients, so Erin is never made an administrator there. At handover, Abby creates a separate free Cloudflare account just for the site from her own login (a new login must be 7 days old before it can create an account), invites Erin as Super Administrator, and stays on as the second Super Administrator (backup), the same pattern as GitHub. A Worker can't be transferred between accounts, so it is rebuilt in the new account from this repo through Workers Builds (name it `oh-its-cancer-website` to match `wrangler.jsonc`, and copy the old Worker's build and deploy commands. The old Worker in Abby's account was named `oh-its-cancer-site`, which didn't match; don't copy that name, and don't merge any Cloudflare pull request that renames the Worker in `wrangler.jsonc`), and the zone is re-added there with new nameservers set at VentraIP. Erin's other domains redirect at VentraIP and aren't on Cloudflare.
 - **Handover notes must include short, step-by-step instructions for Erin to:**
   - add a new person as an owner in GitHub
   - add a new person as a Super Administrator in Cloudflare
   - remove Abby from both, once the new person is set up
 - **Connect Cloudflare to GitHub through the organisation.** The Cloudflare GitHub App and Pages CMS GitHub App are installed on the organisation, so they survive any one person leaving.
-- **2FA on** for GitHub, Cloudflare, VentraIP, Pages CMS (via GitHub) and Erin's Outlook.
+- **2FA on** for GitHub, Cloudflare, VentraIP and Erin's Outlook.
+- **Pages CMS sign-in:** Erin signs in by email invite, never with GitHub. The ruleset bypass covers the Pages CMS app only, not people (owners included), and the email route is the one tested.
 - **Recovery codes** for every account saved in a password manager, with a printed copy kept somewhere safe.
-- **Domain:** owned by Erin at VentraIP. Abby has access to the registrar and DNS records. Nameservers point to Cloudflare. Auto-renew on, with a card that won't expire soon.
+- **Domain:** owned by Erin at VentraIP. Abby has access to the registrar and DNS records. Nameservers point to Cloudflare. Auto-renew is off; VentraIP emails Erin before each renewal.
 
 ### Yearly check-up (about an hour, with an AI tool or a developer)
 1. Does the site still build? Run `npm ci && npm run check`.
 2. Is the pinned Node version close to end of life? If so, move to the current LTS and re-test.
 3. Run `npm audit` and fix anything high or critical.
 4. Log in to Pages CMS and make a test edit.
-5. Check the domain renewal date and the card on file.
+5. Check the domain renewal date.
 6. Check the monthly link check is still turned on (Actions tab) and any open broken-links issue is dealt with.
 7. Confirm 2FA, recovery codes and the backup owner are still current.
 
@@ -692,7 +693,7 @@ Stop and get help if a pull request:
 - **Adding pictures:** upload the biggest, clearest version you have (a photo, PNG or JPEG is fine). The site shrinks it for phones and computers on its own. You don't need to resize or convert anything.
 - **Code changes** (new sections, features, design): use an AI tool on a branch, check the preview link on your phone, then merge.
 - **Something broke?** In Cloudflare, open your site, go to Deployments, pick the last version that worked and choose "Rollback". The old version is back in seconds.
-- **The domain must auto-renew.** If it lapses, the site disappears. Keep the card on file at VentraIP current.
+- **Renew the domain when VentraIP reminds you.** If it lapses, the site disappears.
 - **Keep 2FA on** for GitHub and Cloudflare. These two logins control the site. Keep your recovery codes somewhere safe.
 - **Have a backup person.** Abby is your backup owner for now. If you want someone else, add them as an owner in GitHub and a Super Administrator in Cloudflare first, then remove Abby. The handover notes show you how.
 - **A pull request that changes tests or settings files is a red flag.** See "Red flags in a pull request" in section 11.
