@@ -86,7 +86,7 @@ src/
                    PageSections shows the sections Erin stacked on a page
   sections/        Page sections Erin can stack in the CMS (see "Design system" in section 6)
   layouts/         BaseLayout.astro: head, skip link, header, main, footer. PageLayout: banner + framed panel
-  pages/           Routes. [...slug].astro builds every page in content/pages. blog/[slug].astro builds each post
+  pages/           Routes. [...slug].astro builds every page in content/pages. stories/[slug].astro builds each blog post
   site-pages.ts    Reads the pages and menu, and checks them against each other
   colours.ts       The colours Erin can pick, and which are dark or light
   scripts/
@@ -489,8 +489,8 @@ Erin builds pages herself in the CMS by stacking sections. Every launch page is 
 - **Picture descriptions:** a picture with a blank description stops the build, so one is never forgotten by accident. Typing `decorative` gives it an empty `alt`.
 - **Section text** can't have headings or pictures inside it: the build stops and says so. Use the section's own heading and picture fields.
 - **Home** (`index.yml`) has its own form in the CMS, so it can't be deleted, hidden or moved by accident. Its hero is fixed; everything after the hero comes from its `sections`. Home has no banner.
-- **Blog index** (`blog.yml`): the post list shows after its sections. The blog's name lives in the CMS: the page's `title` and its label in the menu. If this page is unpublished, no posts build either.
-- **Reserved slugs:** `admin`, `fonts`, `404`, `index` (Home), `blog` (the Blog page) and any slug already in use.
+- **Blog index** (`blog.yml`): the post list shows after its sections. The blog's name lives in the CMS: the page's `title` and its label in the menu. If this page is unpublished, no posts build either. Its slug must stay `stories`: changing it means moving `src/pages/stories/` and the check in `src/site-pages.ts`.
+- **Reserved slugs:** `admin`, `fonts`, `404`, `index` (Home), `stories` (the Blog page, whose file is still `blog.yml`) and any slug already in use.
 - **The build stops with a plain-English message naming the file** if a required field is missing, a slug is wrong, reserved or used twice, a card points to a missing page, or the same directory is on a page twice. Cloudflare keeps the last working version live. Rules for one file are in `src/content.config.ts`; rules that compare files are in `src/site-pages.ts`.
 - **Files can't be renamed in the CMS**, because the menu and cards find a page by its file name. Changing a page's title or slug is fine. Before deleting a page, delete its menu link and any card to it.
 - CMS help text on `slug`: "Changing this after the page is live breaks any links to it from other sites."
@@ -527,10 +527,10 @@ Mostly text articles with some images.
 | `body` | rich text (Markdown) | yes | Headings inside posts start at `<h2>` |
 | `published` | true/false | yes | Unpublished posts never build |
 
-- **Blog index** (`/blog`): list of published posts, newest first, each with title (link), date and summary. If there are more than 20 posts, add simple numbered pages.
+- **Blog index** (`/stories/`, moved from `/blog/` by Abby in Dec 2026; `public/_redirects` sends old `/blog/` links there): list of published posts, newest first, each with title (link), date and summary. If there are more than 20 posts, add simple numbered pages.
 - **Blog search** (kept by Abby, Dec 2026): a search box at the top of the blog index that searches post titles and summaries. Same privacy and accessibility rules as "Directory search" above: runs in the browser only, nothing sent, saved or added to the URL, visible label, results announced, works without JavaScript.
-- **Post page** (`/blog/<slug>`): title, date, optional image, body, and a "Back to all posts" link.
-- **Hidden from the menus until a post exists** (Dec 2026): Blog shows in the header and footer menus only when there's at least one published post, so it comes back by itself. `/blog/` always builds. Erin can rename it in the CMS (see "Pages" above).
+- **Post page** (`/stories/<slug>`): title, date, optional image, body, and a "Back to all posts" link.
+- **Hidden from the menus until a post exists** (Dec 2026): Blog shows in the header and footer menus only when there's at least one published post, so it comes back by itself. `/stories/` builds whenever the Blog page is published in the CMS (it was unpublished in Dec 2026). Erin can rename it in the CMS (see "Pages" above).
 
 ### Contact (Connect page)
 

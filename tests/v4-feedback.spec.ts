@@ -37,11 +37,11 @@ test.describe('With one blog post and a listing with no summary', () => {
   test('the blog is in the header and footer menus', async ({ page }) => {
     await page.goto('/');
     for (const name of ['Main', 'Footer']) {
-      await expect(page.getByRole('navigation', { name }).locator('a[href="/blog/"]')).toBeVisible();
+      await expect(page.getByRole('navigation', { name }).locator('a[href="/stories/"]')).toBeVisible();
     }
   });
 
-  for (const path of ['/blog/', '/blog/zz-test-post/']) {
+  for (const path of ['/stories/', '/stories/zz-test-post/']) {
     test(`${path} has one h1 and no WCAG 2.2 AA violations`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
@@ -52,13 +52,14 @@ test.describe('With one blog post and a listing with no summary', () => {
 });
 
 test('the blog is in the menus only if it has a published post', async ({ page }) => {
-  const hasPosts = getBuiltPages().some(({ path }) => /^\/blog\/.+/.test(path));
+  const hasPosts = getBuiltPages().some(({ path }) => /^\/stories\/.+/.test(path));
   await page.goto('/');
   for (const name of ['Main', 'Footer']) {
-    await expect(page.getByRole('navigation', { name }).locator('a[href="/blog/"]')).toHaveCount(hasPosts ? 1 : 0);
+    await expect(page.getByRole('navigation', { name }).locator('a[href="/stories/"]')).toHaveCount(hasPosts ? 1 : 0);
   }
-  // The blog page itself is always there
-  expect((await page.goto('/blog/'))?.status()).toBe(200);
+  // The blog page is there whenever it's published in the CMS
+  const published = /^published:\s*true/m.test(readFileSync('src/content/pages/blog.yml', 'utf8'));
+  expect((await page.goto('/stories/'))?.status()).toBe(published ? 200 : 404);
 });
 
 test('the Connect page links to the Facebook group and not Instagram', async ({ page }) => {

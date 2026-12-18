@@ -87,7 +87,7 @@ test.describe('Search box scrolls with the page', () => {
     ['/products/', 'Search products'],
     ['/people/', 'Search people'],
     // The copy of the site with a pretend post in it, so this works when the real blog is empty
-    [`${FIXTURE_SITE}/blog/`, 'Search articles'],
+    [`${FIXTURE_SITE}/stories/`, 'Search articles'],
   ]) {
     test(`it scrolls away on ${path}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
