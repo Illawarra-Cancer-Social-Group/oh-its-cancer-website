@@ -610,7 +610,7 @@ Rules:
 - Broken links go into **one** issue, labelled `broken-links` and assigned to the usernames in `LINK_CHECK_ASSIGNEES` in the workflow file. Assigning sends GitHub's email. Later months update that issue and add a comment (another email), never a second issue. When everything works again, the check closes the issue itself. No broken links and no open issue means no email.
 - To avoid false alarms: sites that block robots (401, 403, 429, 999) are not reported. "Page not found" (404, 410) and "address no longer exists" are reported straight away. Timeouts, server errors and certificate problems are checked again 15 minutes later and only reported if they still fail, under a softer "check these yourself" heading.
 - The issue text is written for Erin: which listing, what's wrong and how to fix it in Pages CMS.
-- `LINK_CHECK_ASSIGNEES` is Erin (`Its-cancer`) only, since handover in Dec 2026 (Abby asked to be taken off). She must be a member of the organisation, or GitHub can't assign the issue to her.
+- `LINK_CHECK_ASSIGNEES` is Erin (`Its-Cancer`) only, since handover in Dec 2026 (Abby asked to be taken off). She must be a member of the organisation, or GitHub can't assign the issue to her.
 - GitHub pauses scheduled workflows in a public repo after 60 days with no commits. Erin's CMS edits count as commits. If it gets paused, GitHub emails a warning: turn it back on under Actions > Monthly link check > Enable workflow.
 - Test without touching GitHub: `node .github/scripts/check-links.mjs --dry-run`.
 

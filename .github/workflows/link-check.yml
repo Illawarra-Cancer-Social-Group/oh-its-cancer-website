@@ -29,7 +29,7 @@ jobs:
       # WHO GETS THE EMAIL: GitHub usernames, separated by commas.
       # Each person must be a member of the GitHub organisation.
       # Erin only, since handover (Dec 2026).
-      LINK_CHECK_ASSIGNEES: Its-cancer
+      LINK_CHECK_ASSIGNEES: Its-Cancer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
