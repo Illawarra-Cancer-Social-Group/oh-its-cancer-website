@@ -5,7 +5,5 @@ links:
     page: src/content/pages/products.yml
   - label: People
     page: src/content/pages/people.yml
-  - label: Stories
-    page: src/content/pages/blog.yml
   - label: Connect
     page: src/content/pages/connect.yml
