@@ -36,7 +36,7 @@ const everySection = (colour) => `sections:
 
 const files = {
   'src/content/blog/zz-test-post.md':
-    '---\ntitle: "Test article title"\ndate: 2026-01-01\nsummary: "Short pretend summary used only while testing"\npublished: true\n---\n\nPretend words.\n',
+    '---\ntitle: "Test article title"\ndate: 2026-01-01\nsummary: "Short pretend summary used only while testing"\nimage: /src/assets/home/hero-woman.webp\nimageAlt: "Pretend picture description"\npublished: true\n---\n\nPretend words.\n',
   'src/content/listings/zz-test-no-summary.yml':
     `name: "ZZ Test Listing"\nurl: "https://example.com/"\ncategory: ${category}\npublished: true\nlastChecked: 2026-01-01\n`,
 

@@ -187,14 +187,15 @@ const blog = defineCollection({
           .trim()
           .min(1, { error: 'Every post needs a short summary for the blog page.' })
           .refine((text) => wordCount(text) <= 40, { error: 'Keep the summary to 40 words or fewer.' }),
-        image: optionalPicture(image),
-        imageAlt: z.preprocess(emptyToUndefined, z.string().trim().optional()),
+        // Every post needs a picture, and a description for people who can't see it
+        image: optionalPicture(image).refine((picture) => picture !== undefined, {
+          error: 'Every post needs a picture.',
+        }),
+        imageAlt: z
+          .string({ error: 'Every post needs a picture description.' })
+          .trim()
+          .min(1, { error: 'Every post needs a picture description.' }),
         published: z.boolean({ error: 'Published must be ticked or unticked.' }),
-      })
-      // A picture needs a description for people who can't see it
-      .refine((post) => !post.image || !!post.imageAlt, {
-        error: 'This post has a picture, so it needs picture alt text.',
-        path: ['imageAlt'],
       }),
 });
 

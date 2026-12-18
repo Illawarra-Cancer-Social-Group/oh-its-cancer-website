@@ -560,16 +560,18 @@ content:
         required: true
 
       - name: image
-        label: Picture (optional)
-        description: Without a picture, a yellow "image needed" box shows instead.
+        label: Picture
+        description: Shown on the blog page and at the top of the post.
         type: image
+        required: true
         options:
           media: blog
 
       - name: imageAlt
         label: Picture description
-        description: Needed if you add a picture. Say what it shows, in a short sentence.
+        description: Say what the picture shows, in a short sentence. People who can't see it hear this instead.
         type: string
+        required: true
 
       - name: published
         label: Published
