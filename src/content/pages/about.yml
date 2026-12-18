@@ -2,7 +2,8 @@ title: About us
 published: true
 slug: about
 sections:
-  - text: >
+  - heading: Meet Erin
+    text: >
       My name is Erin and I am living with brain cancer.
 
 
@@ -39,8 +40,9 @@ sections:
     surface: maroon
     hidden: false
     _block: SplitTextImage
-colour: mint
+colour: butter
 theatreName: The Program
+intro: "This is banner text, I changed the page colour to butter from mint. "
 illustration: /src/assets/illustrations/speaker-box.png
 illustrationAlt: decorative
 bannerSide: right
